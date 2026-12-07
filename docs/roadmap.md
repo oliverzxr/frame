@@ -1,7 +1,24 @@
 # Roteiro
 
-1. **Teste no iPhone.** Fazer uma sessão real com rede instável. Verificar instalação, teclado em português, retorno após bloquear a tela, retomada do descanso e consumo de bateria em uso com uma mão.
-2. **Histórico e importação.** Usar amostras autorizadas de exportação Hevy para mapear exercícios, unidades e origem. Acrescentar prévia, deduplicação e restauração validada do backup local.
-3. **Conta e sincronização.** Introduzir Postgres, sessão e fila idempotente de registros. Testar migração, exclusão, isolamento por usuário e conflitos em dois dispositivos.
-4. **Diários e evolução.** Expandir nutrição, sono e corpo a partir das entradas rápidas. Adicionar metas, tendências e comparações. Tratar fotos como dados privados.
-5. **API e MCP.** Expor contratos versionados em um ambiente autorizado. Validar consultas com OAuth em conta elegível e liberar alterações após testar confirmação e auditoria.
+## v0.2.1 encerrada
+
+O painel, o treinamento e a persistência no navegador formam a base da próxima versão. Os modelos atléticos permanecem experimentais e locais até esclarecer a divergência sobre uso não comercial do modelo masculino. O build usa o atlas licenciado. [Estado da entrega](v0.2.1.md) · [Créditos](credits.md)
+
+### Pendências visuais
+
+- Revisar as transições dos mapas de superfície nos ombros e no peitoral feminino. As subdivisões visuais usam os totais dos grupos já registrados.
+- Avaliar a legibilidade do painel, o enquadramento do explorador e o uso com uma mão em iPhone físico.
+
+### Pendências técnicas
+
+- Testar instalação, teclado numérico, bloqueio de tela, retomada do descanso e uso com rede instável em iPhone físico.
+- Medir a carga do explorador em rede móvel. O chunk Three.js é carregado sob demanda e ainda gera um aviso de tamanho no build.
+
+## v0.3 planejada
+
+1. Definir os contratos do backend e o esquema PostgreSQL com migrações.
+2. Introduzir autenticação e isolamento dos dados por conta.
+3. Sincronizar os registros locais entre dispositivos, com deduplicação, regras de conflito e testes de migração.
+4. Preparar a importação do Hevy com amostras autorizadas para validar o esquema, as unidades, a correspondência de exercícios e uma prévia de importação.
+
+Nutrição, sono, corpo, API pública e integração MCP ficam para etapas posteriores.

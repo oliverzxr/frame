@@ -1,6 +1,6 @@
 # frame
 
-O frame reúne treino, nutrição, sono e evolução física em um painel diário. A v0.2.1 refina os cards, reúne os treinos num calendário mensal e permite avaliar dois modelos anatômicos atléticos com ativos locais. O fluxo de treinamento inclui 415 exercícios, rotinas, treino ativo, histórico e análise de séries. O painel inicial abre com uma demonstração identificada. O módulo Treinamento já usa o espaço pessoal.
+O frame reúne treino, nutrição, sono e evolução física em um painel diário. A versão **v0.2.1** inclui calendário mensal de treinos, 415 exercícios, rotinas, treino ativo, histórico e análise de séries. A visão geral pode usar dados fictícios ou registros pessoais. Treinos e preferências são gravados no navegador.
 
 ## Rodar localmente
 
@@ -25,6 +25,10 @@ npm run test:e2e
 ```
 
 `npm run preview` serve o build local em `127.0.0.1:4173`. Visite a aplicação uma vez nessa origem para instalar o cache do shell e testar a abertura offline. O armazenamento do navegador é separado por endereço e porta.
+
+O build usa o atlas licenciado e as ilustrações CC0. Os modelos atléticos, seus derivados e suas capturas ficam na pasta local ignorada `models/`. O projeto permanece privado. [Créditos e licenças](docs/credits.md) · [Prova de conceito local](docs/v0.2.1.md)
+
+A **v0.3** está planejada para backend, autenticação, PostgreSQL, sincronização e preparação da importação do Hevy. [Changelog](CHANGELOG.md) · [Roteiro e pendências](docs/roadmap.md)
 
 ## Organização
 
