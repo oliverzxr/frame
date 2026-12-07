@@ -1,5 +1,6 @@
 import { muscleGroups, shiftDay, weekDays } from './records.ts'
 import type { DashboardSource, Day, Entry, Macros, Muscle } from './records.ts'
+import { workoutCalendar } from './consistency.ts'
 
 export type WeightPoint = { day: Day; kg: number }
 type Workout = Extract<Entry, { kind: 'workout' }>
@@ -32,14 +33,15 @@ export function getDashboard({ day, entries, targets, planned, upcoming }: Dashb
   const sleepAverage = durations.length ? Math.round(durations.reduce((a, b) => a + b, 0) / durations.length) : undefined
 
   const week = weekDays(day)
-  const workouts = newestFirst.filter((entry): entry is Workout => entry.kind === 'workout' && entry.day >= week[0])
-  const sessions = week.map(date => ({ day: date, count: workouts.filter(workout => workout.day === date).length }))
+  const workoutHistory = newestFirst.filter((entry): entry is Workout => entry.kind === 'workout')
+  const workouts = workoutHistory.filter(workout => workout.day >= week[0])
+  const calendar = workoutCalendar(workoutHistory, day)
   const volume = muscleGroups.map(muscle => ({ muscle, sets: workouts.reduce((sum, item) => sum + (item.sets[muscle] ?? 0), 0) }))
     .sort((a, b) => b.sets - a.sets)
 
   return {
     day, windowStart, weight, latestWeight: weightAll.at(-1), delta, macros,
-    sleepDays, sleepAverage, lastSleep: sleepAll[0], workouts, sessions, volume,
+    sleepDays, sleepAverage, lastSleep: sleepAll[0], workouts, calendar, volume,
     totalSets: volume.reduce((sum, item) => sum + item.sets, 0),
     activity: newestFirst.slice(0, 4), targets, planned: planned && planned.day >= day ? planned : undefined,
     upcoming: (upcoming ?? (planned ? [planned] : [])).filter(item => item.day >= day).slice(0, 3),

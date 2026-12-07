@@ -3,6 +3,8 @@ dist/
 playwright-report/
 test-results/
 .frame-review/
+/models/
+/public/media/anatomia/experimental/
 *.local
 .env
 .env.*

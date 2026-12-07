@@ -4,8 +4,12 @@ import type { CSSProperties } from 'react'
 import type { Muscle } from '../domain/records.ts'
 import { muscleGroups } from '../domain/records.ts'
 import type { MuscleVolume } from '../domain/dashboard.ts'
+import type { BodyModel } from '../config/preferences.ts'
 import { AnatomyViewer } from './anatomy/AnatomyViewer.tsx'
 import { frontGroups, plateKeys, rearGroups } from './anatomy/groups.ts'
+import { platePath } from './anatomy/assets.ts'
+import { getAthleticRegion } from './anatomy/athletic-regions.ts'
+import type { AnatomySelection } from './anatomy/scene.ts'
 import type { AnatomySide } from './anatomy/groups.ts'
 import { Dialog } from './Dialogs.tsx'
 
@@ -39,38 +43,43 @@ function Views({ side, change }: { side: AnatomySide; change: (side: AnatomySide
   </div>
 }
 
-function Plate({ side, selected, volume }: { side: AnatomySide; selected?: Muscle; volume: MuscleVolume }) {
+function Plate({ side, selected, volume, body }: { side: AnatomySide; selected?: Muscle; volume: MuscleVolume; body?: BodyModel }) {
+  const [failed, setFailed] = useState(false)
   const full = selected !== undefined && lower.has(selected)
   const variant = `${full ? 'full-' : ''}${side}`
+  const path = platePath(variant, failed ? undefined : body)
   const visible = volume.filter(row => row.sets && plateKeys[row.muscle] && (side === 'front' ? !rearGroups.has(row.muscle) : !frontGroups.has(row.muscle)))
   const layers = selected ? [{ muscle: selected, sets: volume.find(row => row.muscle === selected)?.sets ?? 0 }] : visible.filter(row => !lower.has(row.muscle)).slice(0, 3)
   const max = Math.max(1, ...volume.map(row => row.sets))
-  return <div className="anatomy-plate" data-framing={full ? 'full' : 'torso'} key={variant}>
+  return <div className="anatomy-plate" data-framing={full ? 'full' : 'torso'} data-body={failed ? undefined : body}>
     <div className="plate-render">
-      <img src={`/media/anatomia/${variant}.webp`} alt={`Prancha anatômica ${side === 'front' ? 'anterior' : 'posterior'}`} width={full ? 492 : 650} height={full ? 700 : 616} decoding="async" fetchPriority="high" />
-      {layers.map(({ muscle, sets }) => plateKeys[muscle] && <span key={muscle} aria-hidden="true" className="plate-mask" style={{ '--plate-mask': `url(/media/anatomia/${variant}-${plateKeys[muscle]}.webp)`, '--plate-strength': selected ? .63 : .15 + sets / max * .38 } as CSSProperties} />)}
+      <img src={`${path}.webp`} alt={`Prancha anatômica ${side === 'front' ? 'anterior' : 'posterior'}`} width={full ? 492 : 650} height={full ? 700 : 616} decoding="async" fetchPriority="high" onError={body && !failed ? () => setFailed(true) : undefined} />
+      {layers.map(({ muscle, sets }) => plateKeys[muscle] && <span key={muscle} aria-hidden="true" className="plate-mask" style={{ '--plate-mask': `url(${path}-${plateKeys[muscle]}.webp)`, '--plate-strength': selected ? .68 : .19 + sets / max * .42 } as CSSProperties} />)}
     </div>
   </div>
 }
 
-export function MuscleMap({ volume, total, accent, workouts }: { volume: MuscleVolume; total: number; accent: string; workouts: number }) {
+export function MuscleMap({ volume, total, accent, workouts, body }: { volume: MuscleVolume; total: number; accent: string; workouts: number; body?: BodyModel }) {
   const [side, setSide] = useState<AnatomySide>('front')
-  const [selected, setSelected] = useState<Muscle>()
+  const [selection, setSelection] = useState<AnatomySelection>()
   const [inspect, setInspect] = useState(false)
+  const selected = selection?.muscle
+  const zone = selection?.zone
+  const regionalName = zone === undefined ? undefined : getAthleticRegion(zone)?.[0]
   const active = volume.find(row => row.muscle === selected)
-  const appearance = useMemo(() => ({ accent, volume, selected }), [accent, volume, selected])
+  const appearance = useMemo(() => ({ accent, volume, selected, zone }), [accent, volume, selected, zone])
   const max = Math.max(1, ...volume.map(row => row.sets))
 
   function select(muscle: Muscle) {
-    if (selected === muscle) { setSelected(undefined); return }
+    if (selected === muscle && zone === undefined) { setSelection(undefined); return }
     if (rearGroups.has(muscle)) setSide('back')
     if (frontGroups.has(muscle)) setSide('front')
-    setSelected(muscle)
+    setSelection({ muscle })
   }
 
   function rotate(next: AnatomySide) {
     setSide(next)
-    if (selected && (next === 'front' ? rearGroups : frontGroups).has(selected)) setSelected(undefined)
+    if (selected) setSelection((next === 'front' ? rearGroups : frontGroups).has(selected) ? undefined : { muscle: selected })
   }
 
   function rows(full = false) {
@@ -82,7 +91,7 @@ export function MuscleMap({ volume, total, accent, workouts }: { volume: MuscleV
 
   return <><section className="panel muscle-panel anatomy-hero" aria-labelledby="muscle-title">
     <div className="hero-top"><div className="hero-title"><ScanLine size={16} strokeWidth={1.7} /><h2 id="muscle-title">Volume muscular</h2></div><span>Esta semana</span></div>
-    <div className="hero-geometry"><span className="hero-grid" /><span className="hero-orbit" /><Plate side={side} selected={selected} volume={volume} /></div>
+    <div className="hero-geometry"><Plate key={`${body}-${side}-${!!(selected && lower.has(selected))}`} side={side} selected={selected} volume={volume} body={body} /></div>
     <div className="hero-information">
       <div className="hero-metric"><AnimatedCount value={selected ? active?.sets ?? 0 : total} /><div><span>{selected ?? 'Séries diretas'}</span><small>{selected ? 'Séries diretas na semana' : `${workouts} ${workouts === 1 ? 'sessão registrada' : 'sessões registradas'}`}</small></div></div>
       {total > 0 ? <div className="muscle-list" aria-label="Séries diretas por músculo">{rows()}</div> : <p className="hero-empty">Registre séries de trabalho para acompanhar a distribuição por grupo.</p>}
@@ -90,10 +99,12 @@ export function MuscleMap({ volume, total, accent, workouts }: { volume: MuscleV
     <div className="hero-controls"><Views side={side} change={rotate} /><button type="button" className="anatomy-open" onClick={() => setInspect(true)}><Box size={16} /> Explorar em 3D</button></div>
   </section>
     {inspect && <Dialog title="Análise muscular" description="Gire o corpo e selecione um grupo para ver suas séries da semana." className="anatomy-dialog" close={() => setInspect(false)}>
-      <div className="viewer-layout"><AnatomyViewer appearance={appearance} side={side} onSelect={muscle => setSelected(current => current === muscle ? undefined : muscle)} />
-        <div className="viewer-inspector"><Views side={side} change={rotate} /><div className="hero-metric"><AnimatedCount value={selected ? active?.sets ?? 0 : total} /><div><span>{selected ?? 'Séries diretas'}</span><small>Esta semana</small></div></div><div className="muscle-list" aria-label="Grupos e séries">{rows(true)}</div></div>
+      <div className="viewer-layout"><AnatomyViewer key={body} appearance={appearance} side={side} body={body} onSelect={region =>
+        setSelection(current => current?.muscle === region.muscle && current.zone === region.zone ? undefined : region)} />
+        <div className="viewer-inspector"><Views side={side} change={rotate} /><div className="hero-metric" aria-live="polite"><AnimatedCount value={selected ? active?.sets ?? 0 : total} /><div><span>{regionalName ?? selected ?? 'Séries diretas'}</span><small>{regionalName ? `Séries do grupo ${selected} na semana` : 'Esta semana'}</small></div></div><div className="muscle-list" aria-label="Grupos e séries">{rows(true)}</div></div>
       </div>
-      <p className="viewer-credit">Modelo adaptado do <a href="https://github.com/SirwanAfifi/anatomy-atlas" target="_blank" rel="noreferrer">Anatomy Atlas</a>, Z-Anatomy e BodyParts3D. <a href="/media/anatomia/NOTICE.txt" target="_blank" rel="noreferrer">Créditos e licença CC BY-SA 4.0</a>.</p>
+      {body && <p className="viewer-credit">Modelo experimental de {body === 'male' ? <a href="https://skfb.ly/onZKw" target="_blank" rel="noreferrer">Keegan Watson</a> : <a href="https://skfb.ly/px8rU" target="_blank" rel="noreferrer">SA Anatomy</a>}. Regiões aproximadas da superfície. <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0 declarada na fonte</a>.</p>}
+      <p className="viewer-credit">{body ? 'Modelo de reserva adaptado do ' : 'Modelo adaptado do '}<a href="https://github.com/SirwanAfifi/anatomy-atlas" target="_blank" rel="noreferrer">Anatomy Atlas</a>, Z-Anatomy e BodyParts3D. <a href="/media/anatomia/NOTICE.txt" target="_blank" rel="noreferrer">Créditos e licença CC BY-SA 4.0</a>.</p>
     </Dialog>}
   </>
 }

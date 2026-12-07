@@ -1,10 +1,10 @@
 :root {
-  --canvas: #090a0b;
-  --sidebar: #101113;
-  --surface: #141517;
-  --raised: #1c1e20;
-  --edge: #2d2f32;
-  --line: #26282b;
+  --canvas: #050506;
+  --sidebar: #0a0a0c;
+  --surface: #101012;
+  --raised: #18181b;
+  --edge: #2a2a2f;
+  --line: #26262a;
   --text: #f5f5f4;
   --muted: #adadb3;
   --quiet: #9b9da4;
@@ -12,13 +12,13 @@
 }
 
 .app { --sidebar-width: 202px; }
-.sidebar { background: linear-gradient(180deg, #151618 0, var(--sidebar) 17%, #0e0f10 100%); }
+.sidebar { background: linear-gradient(180deg, #101012 0, var(--sidebar) 24%, #09090b 100%); }
 .brand-link { margin: 21px 0 28px 22px; }
 .nav-link { border-radius: 7px; }
 .nav-link[aria-current='page'] { box-shadow: inset 3px 0 var(--accent); }
-.topbar { background: #0c0d0f; }
+.topbar { background: #080809; }
 .topbar-inner { min-height: 55px; }
-.mode-badge { background: #17181a; border-color: #303235; }
+.mode-badge { background: #131315; border-color: var(--edge); }
 .topbar-inner, .main-content { max-width: 1640px; padding-inline: clamp(24px, 2.6vw, 49px); }
 .main-content { padding-top: 21px; }
 .dashboard-intro { align-items: center; margin-bottom: 18px; }
@@ -26,57 +26,95 @@
 .dashboard-intro h1 { font-size: clamp(31px, 3.25vw, 49px); }
 .dashboard-intro .intro-date { margin-bottom: 0; font-size: 12px; }
 .intro-actions { display: flex; gap: 8px; }
-.panel { background: linear-gradient(165deg, #191a1d, var(--surface) 51%); box-shadow: inset 0 1px #ffffff0d, 0 5px 17px #0002; }
-.tile-icon { background: #202225; border-color: #34363b; }
+.panel { background: linear-gradient(160deg, #171719, var(--surface) 54%); box-shadow: inset 0 1px #ffffff0a, 0 9px 20px #0005; }
+.tile-icon { background: linear-gradient(160deg, #242428, #171719); border-color: #323238; }
 .panel-heading .small { font-size: 11px; }
 .panel h2 { font-size: 15px; }
 .dashboard-v2 { gap: 13px; }
-.dashboard-v2 .weight-panel { grid-column: span 5; min-height: 272px; }
+.dashboard-v2 .weight-panel { grid-column: span 5; min-height: 272px; display: flex; flex-direction: column; background: radial-gradient(ellipse at 0 2%, #1c1c1f, transparent 62%), var(--surface); }
 .dashboard-v2 .weight-metric { font-size: clamp(41px, 3.5vw, 56px); }
-.dashboard-v2 .weight-chart { min-height: 127px; grid-template-rows: minmax(105px, 1fr) 15px; }
-.dashboard-v2 .sleep-panel { grid-column: span 3; }
-.dashboard-v2 .consistency-panel { grid-column: span 4; }
+.dashboard-v2 .weight-chart { min-height: 127px; grid-template-rows: minmax(105px, 1fr) 15px; flex: 1; margin-bottom: 5px; }
+.dashboard-v2 .weight-plot { background: linear-gradient(180deg, #ffffff04, transparent); border-bottom: 1px solid #ffffff0c; }
+.dashboard-v2 .sleep-panel { grid-column: span 3; background: radial-gradient(ellipse at 92% 0%, #202126, transparent 64%), var(--surface); }
+.dashboard-v2 .consistency-panel { grid-column: span 4; padding-block: 14px 10px; background: linear-gradient(155deg, #18181a, #101012 61%); }
 .dashboard-v2 .plan-panel { grid-column: span 5; }
-.dashboard-v2 .activity-panel { grid-column: span 7; }
+.dashboard-v2 .activity-panel { grid-column: span 7; background: linear-gradient(160deg, #151517, #0e0e10 76%); }
 .dashboard-v2 .sleep-chart { margin-top: auto; margin-bottom: 8px; }
-.dashboard-v2 .sleep-columns { height: 75px; }
-.dashboard-v2 .week-grid { margin-block: auto 14px; padding-top: 15px; }
-.dashboard-v2 .week-cell { height: 42px; }
-.dashboard-v2 .nutrition-panel { grid-column: span 4; padding: 18px 20px 12px; min-height: 349px; background: radial-gradient(ellipse at 50% 35%, #1a1d1b, transparent 64%), linear-gradient(160deg, #191a1d, #111214 58%); }
+.dashboard-v2 .sleep-columns { height: clamp(75px, 7vw, 108px); }
+.dashboard-v2 .sleep-bar:not([data-latest]) { box-shadow: inset 0 1px #ffffff40; }
+.dashboard-v2 .sleep-column:hover .sleep-bar:not([data-missing]) { filter: brightness(1.2); }
+.dashboard-v2 .nutrition-panel { grid-column: span 4; padding: 18px 20px 12px; min-height: 349px; background: radial-gradient(ellipse at 52% 43%, #242427, transparent 62%), linear-gradient(160deg, #171719, #0d0d0f 69%); }
 .dashboard-v2 .nutrition-content { display: flex; flex-direction: column; justify-content: space-around; gap: 7px; padding-top: 5px; }
 .dashboard-v2 .nutrition-ring { width: clamp(129px, 13vw, 187px); }
 .dashboard-v2 .nutrition-ring svg { stroke-width: 8; }
-.dashboard-v2 .nutrition-ring::before { content: ''; position: absolute; inset: 2%; border: 1px solid #ffffff12; border-radius: 50%; pointer-events: none; }
+.dashboard-v2 .nutrition-ring::before { content: ''; position: absolute; inset: 3%; border: 1px solid #ffffff1b; border-radius: 50%; background: radial-gradient(circle, #08080970 0 58%, transparent 75%); pointer-events: none; }
+.dashboard-v2 .nutrition-ring svg { position: relative; }
 .dashboard-v2 .ring-reading strong { font-size: clamp(30px, 3.1vw, 51px); }
 .dashboard-v2 .ring-reading span { font-size: 10px; }
 .dashboard-v2 .macro-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; width: 100%; }
-.dashboard-v2 .macro { padding: 7px 3px 4px; border-top: 1px solid #ffffff22; }
+.dashboard-v2 .macro { padding: 7px 3px 4px; border-top: 1px solid var(--edge); }
 .dashboard-v2 .macro strong { font-size: 12px; }
 .dashboard-v2 .macro small { font-size: 9px; }
 .dashboard-v2 .nutrition-panel .panel-foot { margin-top: 9px; }
-.dashboard-v2 .plan-content { background: linear-gradient(140deg, #222427, #1a1b1e 67%); }
-.plan-day { border-color: #414448; }
+.dashboard-v2 .plan-content { background: linear-gradient(110deg, #232326, #151517 65%); box-shadow: inset 0 1px #ffffff08; }
+.dashboard-v2 .plan-day { background: linear-gradient(160deg, #2b2b2f, #1a1a1d); border-color: #3d3d42; }
+.dashboard-v2 .plan-open:hover { border-color: var(--accent-border); color: var(--accent); background: var(--accent-soft); }
+.dashboard-v2 .activity-list { margin-top: 9px; }
+.dashboard-v2 .activity-list li { padding-block: 8px; }
+.dashboard-v2 .activity-icon { background: linear-gradient(160deg, #232327, #161618); }
 .plan-later { margin-top: 9px; }
 .plan-later button { display: grid; grid-template-columns: auto minmax(0, 1fr) 15px; align-items: center; gap: 9px; background: transparent; border: 0; border-top: 1px solid var(--line); width: 100%; min-height: 38px; text-align: left; font-size: 11px; padding: 0 4px; }
 .plan-later button:hover { background: var(--raised); }
 .plan-later button span, .plan-later button svg { color: var(--muted); }
 
-.panel.anatomy-hero { isolation: isolate; overflow: hidden; grid-column: span 8; background: radial-gradient(ellipse at 80% 32%, #373c42 0, #24272b 31%, transparent 65%), linear-gradient(147deg, #202225, #0f1012 58%); min-height: 349px; padding: 18px 20px 14px; border-radius: 17px; border-color: #383b41; }
+.consistency-summary { display: grid; grid-template-columns: .86fr 1fr 1.13fr; margin: 7px 0 4px; padding-block: 8px 9px; border-block: 1px solid var(--line); }
+.consistency-summary div { display: flex; flex-direction: column-reverse; min-width: 0; gap: 3px; }
+.consistency-summary div + div { border-left: 1px solid var(--line); padding-left: clamp(6px, .85vw, 13px); }
+.consistency-summary dt { color: var(--muted); font-size: 10px; line-height: 1.25; }
+.consistency-summary dd { margin: 0; font: 690 24px/1 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -.035em; white-space: nowrap; }
+.consistency-summary dd small { color: var(--quiet); font-size: 10px; font-weight: 650; letter-spacing: 0; }
+.calendar-month { display: flex; justify-content: space-between; align-items: center; gap: 5px; }
+.calendar-month h3 { font-size: 12px; font-weight: 800; letter-spacing: -.012em; }
+.calendar-nav { display: flex; gap: 4px; }
+.calendar-nav .icon-button { width: 28px; height: 28px; border-radius: 6px; background: #17171a; }
+.calendar-nav .icon-button:enabled:hover { border-color: var(--accent-border); color: var(--accent); background: var(--accent-soft); }
+.calendar-nav .icon-button:disabled { opacity: .42; cursor: default; }
+.training-calendar { table-layout: fixed; width: calc(100% + 8px); margin: 1px -4px 7px; border-spacing: 4px 3px; text-align: center; }
+.training-calendar th { font-size: 9px; font-weight: 750; height: 17px; color: var(--quiet); }
+.training-calendar td { padding: 0; }
+.calendar-day { position: relative; display: grid; place-items: center; width: 100%; min-height: 24px; padding: 0; border: 1px solid transparent; border-radius: 5px; color: var(--muted); background: #ffffff06; font-size: 11px; font-weight: 770; font-variant-numeric: tabular-nums; }
+.calendar-day[data-future] { color: var(--quiet); background: none; }
+.calendar-day[aria-current] { border-color: #707077; color: var(--text); }
+button.calendar-day { background: var(--accent); color: var(--accent-ink); transition: filter 150ms, background-color 170ms; }
+button.calendar-day[aria-current] { border-color: var(--accent-ink); outline: 1px solid var(--accent); outline-offset: 1px; }
+button.calendar-day:hover { filter: brightness(1.12); }
+button.calendar-day:active { filter: brightness(.86); }
+button.calendar-day:focus-visible { outline: 1px solid var(--text); outline-offset: 1px; }
+.calendar-multiple { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: currentColor; top: 3px; right: 4px; }
+.calendar-foot > span { display: inline-flex; align-items: center; gap: 6px; }
+.calendar-foot i { width: 6px; height: 6px; border-radius: 2px; background: var(--accent); }
+.calendar-workouts { display: grid; margin: 14px 0 0; padding: 0; gap: 8px; list-style: none; }
+.calendar-workouts li { display: grid; gap: 5px; padding: 13px; background: var(--raised); border: 1px solid var(--edge); border-radius: 8px; overflow-wrap: anywhere; }
+.calendar-workouts li > span { font-size: 12px; color: var(--muted); }
+.calendar-workouts p { font-size: 13px; line-height: 1.5; white-space: pre-wrap; margin-top: 4px; }
+
+.panel.anatomy-hero { isolation: isolate; overflow: hidden; grid-column: span 8; background: radial-gradient(ellipse at 75% 1%, #333338 0, #1c1c20 34%, transparent 70%), linear-gradient(146deg, #171719, #0a0a0c 63%); min-height: 349px; padding: 18px 20px 14px; border-radius: 17px; border-color: #35353a; }
 .hero-top, .hero-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: relative; z-index: 2; }
 .hero-top { min-height: 30px; }
 .hero-title { display: flex; align-items: center; gap: 8px; }
 .hero-title svg { color: #d5d7dc; }
 .hero-top > span { color: #e0e2e6; font-size: 11px; font-weight: 730; padding: 6px 9px; background: #101113cf; border: 1px solid #ffffff29; border-radius: 7px; }
-.hero-geometry { position: absolute; inset: 0 0 0 36%; z-index: -1; pointer-events: none; overflow: hidden; }
-.hero-grid { position: absolute; inset: 0; opacity: .58; background: repeating-linear-gradient(0deg, #d8e3f51b 0 1px, transparent 1px 29px), repeating-linear-gradient(90deg, #d8e3f512 0 1px, transparent 1px 29px); mask-image: radial-gradient(ellipse, #000, transparent 79%); }
-.hero-orbit { position: absolute; width: 69%; aspect-ratio: 1; border: 1px solid #d4dce61c; box-shadow: 0 0 0 18px #d4dce606, 0 0 0 37px #d4dce604; border-radius: 50%; right: 9%; top: 18%; }
-.anatomy-plate { position: absolute; inset: 0; display: grid; place-items: end center; overflow: hidden; animation: plate-in 240ms ease-out both; }
-.plate-render { position: relative; width: min(122%, 505px); aspect-ratio: 650 / 616; margin-bottom: -17%; isolation: isolate; filter: contrast(1.08) brightness(.95); }
+.hero-geometry { position: absolute; inset: 0 0 0 38%; z-index: -1; pointer-events: none; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 17%); }
+.anatomy-plate { position: absolute; inset: 0; display: grid; place-items: start center; overflow: hidden; animation: plate-in 240ms ease-out both; }
+.plate-render { position: relative; width: min(111%, 500px); aspect-ratio: 650 / 616; margin-top: -10px; isolation: isolate; }
+.anatomy-plate[data-framing='torso'] .plate-render { mask-image: linear-gradient(180deg, transparent, #000 12%, #000 77%, transparent); }
 .plate-render img { display: block; width: 100%; height: auto; }
-.plate-mask { position: absolute; inset: 0; background: var(--accent); opacity: var(--plate-strength); mask: var(--plate-mask) center / 100% 100% no-repeat luminance; mix-blend-mode: screen; transition: opacity 180ms; }
-.anatomy-plate[data-framing='full'] .plate-render { width: auto; height: 96%; aspect-ratio: 492 / 700; margin-bottom: 0; }
+.plate-mask { position: absolute; inset: 0; background: var(--accent); opacity: var(--plate-strength); mask: var(--plate-mask) center / 100% 100% no-repeat luminance; mix-blend-mode: color; transition: opacity 180ms; }
+[data-accent='mono'] .plate-mask { background: #a1a1a3; mix-blend-mode: screen; }
+.anatomy-plate[data-framing='full'] { place-items: center; }
+.anatomy-plate[data-framing='full'] .plate-render { width: auto; height: 95%; aspect-ratio: 492 / 700; margin-top: 0; }
 .anatomy-plate[data-framing='full'] img { width: auto; height: 100%; }
-.hero-geometry::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, #0d0e10 0, #0d0e1000 27%); mask-image: linear-gradient(90deg, transparent, #000 27%); }
+.hero-geometry::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, #0a0a0c 0, #0a0a0c00 39%); mask-image: linear-gradient(90deg, transparent, #000 22%); }
 .hero-information { width: 43%; min-width: 206px; margin-top: 10px; position: relative; z-index: 1; flex: 1; }
 .hero-metric { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; min-height: 57px; }
 .hero-metric > strong { font: 690 clamp(44px, 5vw, 66px)/.85 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -.07em; }
@@ -87,9 +125,9 @@
 .muscle-row { grid-template-columns: minmax(84px, 1.04fr) minmax(20px, 1fr) 19px; gap: 7px; padding-inline: 4px; }
 .muscle-track span { transition: width 250ms cubic-bezier(.2,.7,.2,1), background-color 180ms; }
 .hero-controls { margin-top: 10px; }
-.hero-controls .muscle-foot { background: #0d0f11d6; border: 1px solid #e6ebff25; padding: 3px; border-radius: 8px; }
-.anatomy-open { min-height: 39px; display: flex; align-items: center; gap: 6px; background: #14171bf0; border: 1px solid #52565f; border-radius: 8px; padding: 0 10px; font-weight: 770; font-size: 11px; }
-.anatomy-open:hover { border-color: var(--accent-border); color: var(--accent); background: #202327; }
+.hero-controls .muscle-foot { background: #0b0b0ded; border: 1px solid #ffffff24; padding: 3px; border-radius: 8px; }
+.anatomy-open { min-height: 39px; display: flex; align-items: center; gap: 6px; background: #151518f5; border: 1px solid #46464c; border-radius: 8px; padding: 0 10px; font-weight: 770; font-size: 11px; transition: background-color 170ms, color 170ms, border-color 170ms; }
+.anatomy-open:hover { border-color: var(--accent-border); color: var(--accent); background: #202024; }
 .hero-empty { color: #ccccd0; max-width: 26ch; font-size: 12px; line-height: 1.58; }
 
 .anatomy-dialog { width: min(940px, calc(100vw - 24px)); }
@@ -107,13 +145,20 @@
 .viewer-inspector .muscle-row { min-height: 30px; }
 .viewer-tools { position: absolute; bottom: 9px; right: 9px; display: flex; gap: 5px; }
 .viewer-message { position: absolute; bottom: 12px; left: 10px; right: 10px; display: flex; justify-content: center; align-items: center; gap: 7px; flex-wrap: wrap; padding: 8px; border-radius: 8px; background: #111315eb; font-size: 12px; }
+.viewer-variant { position: absolute; top: 10px; left: 10px; padding: 5px 8px; border: 1px solid var(--edge); border-radius: 6px; background: var(--canvas); color: var(--muted); font-size: 11px; }
 .viewer-credit { color: var(--muted); font-size: 11px; line-height: 1.65; padding-top: 10px; }
 .viewer-credit a { text-decoration: underline; text-underline-offset: 2px; }
+.body-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.body-option { display: flex; align-items: center; gap: 8px; min-height: 44px; padding-inline: 10px; color: var(--muted); font-size: 12px; font-weight: 740; border: 1px solid var(--edge); border-radius: 8px; background: var(--raised); cursor: pointer; }
+.body-option input { accent-color: var(--accent); margin: 0; }
+.body-option[data-selected] { color: var(--text); border-color: var(--accent-border); background: var(--accent-soft); }
+.body-option:hover { border-color: var(--accent-border); }
+.body-option:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .weight-line { stroke-dasharray: 1; animation: trace-in 420ms cubic-bezier(.18,.65,.25,1) both; }
 .ring-accent, .ring-silver, .ring-slate { transition: stroke 180ms, stroke-dasharray 280ms ease-out, stroke-dashoffset 280ms ease-out; }
 .sleep-bar { animation: bar-grow 340ms cubic-bezier(.2,.7,.3,1) both; transform-origin: bottom; transition: background-color 180ms; }
-.muscle-foot button, .week-cell, .delta { transition: background-color 170ms, color 170ms, border-color 170ms; }
+.muscle-foot button, .delta { transition: background-color 170ms, color 170ms, border-color 170ms; }
 .main-content > .dashboard-v2, .main-content > .training-workspace { animation: page-in 210ms ease-out both; }
 .training-pane { animation: page-in 210ms ease-out both; }
 .dialog[open] { animation: panel-in 200ms cubic-bezier(.2,.75,.25,1) both; }
@@ -156,11 +201,15 @@
   .dashboard-v2 .macro-list { display: grid; grid-template-columns: 1fr; gap: 5px; }
   .dashboard-v2 .macro { padding: 4px 3px 3px; }
   .dashboard-v2 .nutrition-ring { width: min(100%, 145px); }
+  .training-calendar { border-spacing: 4px 4px; }
+  .training-calendar th { font-size: 10px; }
+  .calendar-day { min-height: 35px; font-size: 12px; }
+  .calendar-nav .icon-button { width: 42px; height: 42px; }
   .hero-information { min-width: 155px; width: 47%; margin-top: 8px; }
   .hero-information .muscle-list { max-height: 171px; }
   .hero-information .muscle-row { min-height: 24px; grid-template-columns: minmax(72px, 1fr) minmax(15px, .65fr) 17px; font-size: 10px; gap: 4px; }
-  .hero-geometry { left: 32%; }
-  .plate-render { width: max(150%, 345px); margin-bottom: -4%; }
+  .hero-geometry { left: 42%; mask-image: linear-gradient(90deg, transparent, #000 13%); }
+  .anatomy-plate[data-framing='torso'] .plate-render { width: max(124%, 262px); margin-top: 38px; }
   .hero-controls .muscle-foot button, .anatomy-open { min-height: 42px; }
   .hero-controls { margin-top: 7px; }
   .viewer-layout { grid-template-columns: 1fr; }

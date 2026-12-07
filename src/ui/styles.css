@@ -197,12 +197,6 @@ h1 { font: 690 clamp(41px, 3.8vw, 64px)/.98 var(--display); letter-spacing: -.06
 .sleep-column[aria-pressed='true'] .sleep-bar[data-missing] { background: var(--quiet); }
 .sleep-column[aria-pressed='true'] > span { color: var(--accent); }
 .sleep-target { position: absolute; inset-inline: 0; z-index: 1; border-top: 1px dashed #aaaaad; opacity: .75; pointer-events: none; }
-.week-grid { padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); list-style: none; gap: 5px; margin: 14px 0 11px; }
-.week-grid li { color: var(--quiet); font-size: 9px; text-align: center; font-weight: 760; }
-.week-cell { height: 33px; border-radius: 7px; background: #1c1c20; color: #a8a8b0; border: 1px solid #343438; display: grid; place-items: center; font-size: 13px; margin-top: 4px; }
-.week-cell[data-hit] { color: var(--accent); background: var(--accent-soft); border-color: var(--accent-border); }
-.week-cell[data-today] { border-color: #71717a; }
-.week-cell[data-future] { border-style: dashed; background: transparent; }
 
 .plan-panel { grid-column: span 5; }
 .activity-panel { grid-column: span 7; }

@@ -10,7 +10,7 @@ export type EntryInput =
   | { kind: 'weight'; kg: number }
   | { kind: 'meal'; name: string; macros: Macros }
   | { kind: 'sleep'; minutes: number }
-  | { kind: 'workout'; name: string; minutes: number; sets: Partial<Record<Muscle, number>> }
+  | { kind: 'workout'; name: string; minutes: number; sets: Partial<Record<Muscle, number>>; volumeKg?: number; notes?: string }
 
 type WithRecordBase<T> = T extends EntryInput ? T & RecordBase : never
 export type Entry = WithRecordBase<EntryInput>
@@ -80,6 +80,8 @@ export function validInput(value: unknown): value is EntryInput {
     }
     case 'sleep': return wholeBetween(value.minutes, 1, 1440)
     case 'workout': return validName(value.name) && wholeBetween(value.minutes, 1, 720) && object(value.sets) &&
+      (value.volumeKg === undefined || finiteBetween(value.volumeKg, 0, Number.MAX_SAFE_INTEGER)) &&
+      (value.notes === undefined || typeof value.notes === 'string' && value.notes.length <= 1000) &&
       Object.entries(value.sets).every(([group, sets]) => muscleGroups.some(muscle => muscle === group) && wholeBetween(sets, 1, 9999))
     default: return false
   }

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="/brand/mark.svg">
+    <title>frame · prova de conceito anatômica</title>
+    <style>
+      :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #09090b; color: #f5f5f5; }
+      body { margin: 0 auto; padding: 28px; max-width: 1500px; }
+      h1 { font-weight: 700; letter-spacing: -.05em; font-size: 30px; margin: 0; }
+      p { color: #b0b0b8; margin: 6px 0 16px; font-size: 14px; }
+      .controls { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+      button { background: #1c1c21; border: 1px solid #34343a; color: inherit; padding: 8px 12px; border-radius: 7px; cursor: pointer; }
+      button[aria-pressed=true] { border-color: #b3b3bc; background: #313138; }
+      main { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+      section { background: #111114; border: 1px solid #28282e; border-radius: 12px; overflow: hidden; }
+      h2 { font-size: 15px; margin: 12px 14px; }
+      .views { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      figure { margin: 0; text-align: center; background: radial-gradient(ellipse, #313139, #131316 73%); }
+      figcaption { font-size: 12px; padding: 8px; color: #bbb; }
+      figure img { display: block; width: 100%; height: auto; }
+      @media (max-width: 880px) { main { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <h1>Anatomia atlética</h1>
+    <p>Prova de conceito · projeção ortográfica, altura normalizada e iluminação compartilhadas</p>
+    <div class="controls">
+      <button data-accent="none" aria-pressed="true">Grafite</button>
+      <button data-accent="lime" aria-pressed="false">Electric Lime</button>
+      <button data-accent="crimson" aria-pressed="false">Crimson</button>
+    </div>
+    <main></main>
+    <p id="status" role="status">Carregando os modelos locais…</p>
+    <p><a href="https://skfb.ly/onZKw">Keegan Watson</a> e <a href="https://skfb.ly/px8rU">SA Anatomy</a>, CC BY 4.0 declarada nas fontes. <a href="/media/anatomia/NOTICE.txt">Créditos do atlas anterior</a>.</p>
+    <script type="module" src="./athletic-lab.ts"></script>
+  </body>
+</html>

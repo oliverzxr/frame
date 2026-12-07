@@ -1,15 +1,14 @@
 import { Minus, Plus, RotateCcw } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent } from 'react'
-import type { Muscle } from '../../domain/records.ts'
-import type { AnatomyAppearance, createAnatomyScene } from './scene.ts'
-import { plateKeys } from './groups.ts'
+import type { BodyModel } from '../../config/preferences.ts'
+import type { AnatomyAppearance, AnatomySelection, createAnatomyScene } from './scene.ts'
+import { frontGroups, plateKeys, rearGroups } from './groups.ts'
 import type { AnatomySide } from './groups.ts'
+import { platePath } from './assets.ts'
 
 type Engine = Awaited<ReturnType<typeof createAnatomyScene>>
-const plate = (side: AnatomySide) => `/media/anatomia/full-${side}.webp`
-
-export function AnatomyViewer({ appearance, side, onSelect }: { appearance: AnatomyAppearance; side: AnatomySide; onSelect: (muscle: Muscle) => void }) {
+export function AnatomyViewer({ appearance, side, body, onSelect }: { appearance: AnatomyAppearance; side: AnatomySide; body?: BodyModel; onSelect: (selection: AnatomySelection) => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const engine = useRef<Engine>(null)
   const holder = useRef<HTMLDivElement>(null)
@@ -19,6 +18,14 @@ export function AnatomyViewer({ appearance, side, onSelect }: { appearance: Anat
   const pointer = useRef<{ x: number; y: number; yaw: number; pitch: number }>(undefined)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [attempt, setAttempt] = useState(0)
+  const [actualBody, setActualBody] = useState<BodyModel>()
+  const [failedPreview, setFailedPreview] = useState<AnatomySide>()
+  const preview = platePath(`full-${side}`, failedPreview === side ? undefined : body)
+  const maxSets = Math.max(1, ...appearance.volume.map(row => row.sets))
+  const opposite = side === 'front' ? rearGroups : frontGroups
+  const fallbackLayers = appearance.selected ? [{ muscle: appearance.selected, strength: .64 }] :
+    status === 'error' ? appearance.volume.filter(row => row.sets && !opposite.has(row.muscle))
+      .map(row => ({ muscle: row.muscle, strength: .17 + .42 * row.sets / maxSets })) : []
 
   useEffect(() => {
     const abort = new AbortController()
@@ -31,7 +38,7 @@ export function AnatomyViewer({ appearance, side, onSelect }: { appearance: Anat
 
     void import('./scene.ts').then(async module => {
       if (abort.signal.aborted) return
-      const view = await module.createAnatomyScene(canvas, abort.signal)
+      const view = await module.createAnatomyScene(canvas, abort.signal, { body })
       if (abort.signal.aborted) { view.dispose(); return }
       cleanup = view
       engine.current = view
@@ -41,6 +48,7 @@ export function AnatomyViewer({ appearance, side, onSelect }: { appearance: Anat
         view.render()
       })
       observer.observe(holder.current!)
+      setActualBody(view.body)
       setStatus('ready')
     }).catch(() => { if (!abort.signal.aborted) setStatus('error') })
 
@@ -54,7 +62,7 @@ export function AnatomyViewer({ appearance, side, onSelect }: { appearance: Anat
       cleanup?.dispose()
       engine.current = null
     }
-  }, [attempt])
+  }, [attempt, body])
 
   useEffect(() => {
     if (status !== 'ready') return
@@ -109,8 +117,12 @@ export function AnatomyViewer({ appearance, side, onSelect }: { appearance: Anat
     event.currentTarget.setPointerCapture(event.pointerId)
   }
 
-  return <div className="viewer-stage" ref={holder} data-state={status}>
-    {status !== 'ready' && <div className="viewer-fallback"><img src={plate(side)} alt={`Prancha anatômica ${side === 'front' ? 'anterior' : 'posterior'}`} />{appearance.selected && plateKeys[appearance.selected] && <span aria-hidden="true" className="plate-mask" style={{ '--plate-mask': `url(/media/anatomia/full-${side}-${plateKeys[appearance.selected]}.webp)`, '--plate-strength': .6 } as CSSProperties} />}</div>}
+  return <div className="viewer-stage" ref={holder} data-state={status} data-body={status === 'ready' ? actualBody ?? 'atlas' : undefined}>
+    {status !== 'ready' && <div className="viewer-fallback">
+      <img src={`${preview}.webp`} alt={`Prancha anatômica ${side === 'front' ? 'anterior' : 'posterior'}`} onError={body && failedPreview !== side ? () => setFailedPreview(side) : undefined} />
+      {fallbackLayers.map(({ muscle, strength }) => plateKeys[muscle] && <span key={muscle} aria-hidden="true" className="plate-mask"
+        style={{ '--plate-mask': `url(${preview}-${plateKeys[muscle]}.webp)`, '--plate-strength': strength } as CSSProperties} />)}
+    </div>}
     <canvas key={attempt} ref={canvasRef} aria-label="Vista anatômica interativa. Use as setas para girar." tabIndex={status === 'ready' ? 0 : -1} aria-hidden={status !== 'ready'}
       onPointerDown={start} onPointerMove={event => {
         const down = pointer.current
@@ -135,6 +147,7 @@ export function AnatomyViewer({ appearance, side, onSelect }: { appearance: Anat
       }} />
     {status === 'loading' && <div className="viewer-message" role="status"><span className="training-spinner" />Preparando modelo</div>}
     {status === 'error' && <div className="viewer-message" role="status">3D indisponível. Vista estática ativa. <button type="button" className="secondary-button" onClick={() => setAttempt(value => value + 1)}>Tentar novamente</button></div>}
+    {status === 'ready' && body && !actualBody && <div className="viewer-variant" role="status">Atlas de reserva</div>}
     {status === 'ready' && <div className="viewer-tools" aria-label="Controles do modelo">
       <button type="button" aria-label="Diminuir zoom" className="icon-button" onClick={() => scale(-.18)}><Minus size={17} /></button>
       <button type="button" aria-label="Aumentar zoom" className="icon-button" onClick={() => scale(.18)}><Plus size={17} /></button>

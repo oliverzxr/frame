@@ -1,5 +1,12 @@
 # Fontes, créditos e licenças
 
+## Modelos experimentais da v0.2.1
+
+- “Woman Body Builder Basemesh”, por SA Anatomy, com CC BY 4.0 declarada no GLB. [Sketchfab](https://skfb.ly/px8rU) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- “Anatomy Study - Male Bodybuilder”, por Keegan Watson, com CC BY 4.0 declarada no GLB. A descrição indicada pelo responsável do projeto pede uso não comercial. A divergência permanece pendente de esclarecimento. [Sketchfab](https://skfb.ly/onZKw) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+As adaptações alinham o centro e a altura por escala uniforme, consolidam vértices, descartam a mídia embutida, simplificam a malha feminina, quantizam as coordenadas e normais e comprimem os GLBs com Meshopt. As regiões de superfície e as pranchas WebP são novas adaptações. Os originais, derivados e capturas ficam em `models/`, integralmente excluída do Git e do build. [Procedimento e validação](v0.2.1.md)
+
 ## Anatomia
 
 O `male.glb` do Anatomy Atlas inclui geometria baseada em Z-Anatomy e BodyParts3D. O aviso da revisão `1c4185438dec1e6a396c325c6e07655d05a79c0a` abrange o GLB adaptado, os metadados derivados e os mapas de normal e rugosidade produzidos para o atlas. Esses ativos e suas adaptações no frame são **CC BY-SA 4.0**. Os avisos anteriores de Z-Anatomy, do BodyParts3D e de seus colaboradores acompanham os arquivos. [Anatomy Atlas](https://github.com/SirwanAfifi/anatomy-atlas/tree/1c4185438dec1e6a396c325c6e07655d05a79c0a/public/assets/anatomy) · [Z-Anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy) · [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)

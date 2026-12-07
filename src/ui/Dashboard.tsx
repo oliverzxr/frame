@@ -1,12 +1,15 @@
 import { useId, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Activity, ArrowDownRight, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronRight, Clock3, Dumbbell, History, Moon, Scale, Utensils } from 'lucide-react'
+import { Activity, ArrowDownRight, ArrowRight, ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, Clock3, Dumbbell, History, Moon, Scale, Utensils } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { DashboardView, WeightPoint } from '../domain/dashboard.ts'
+import type { BodyModel } from '../config/preferences.ts'
+import { monthGrid, monthStart, shiftMonth } from '../domain/consistency.ts'
 import { calories, dayLabel, duration, shiftDay } from '../domain/records.ts'
 import type { Day, Entry, EntryKind, Macros, PlannedWorkout } from '../domain/records.ts'
 import { capitalize, clockTime, decimal, number, shortDate, weekdays } from './format.ts'
 import { MuscleMap } from './MuscleMap.tsx'
+import { Dialog } from './Dialogs.tsx'
 
 export const entryTypes = {
   weight: { title: 'Peso', icon: Scale, instruction: 'Uma pesagem já marca o início da sua evolução.' },
@@ -167,21 +170,66 @@ export function SleepPanel({ view, onRecord }: { view: DashboardView; onRecord: 
   </section>
 }
 
-export function TrainingPanel({ view, onRecord }: { view: DashboardView; onRecord: () => void }) {
-  const count = view.workouts.length
-  const target = view.targets?.workoutsPerWeek
+function ConsistencyPanel({ view, onRecord }: { view: DashboardView; onRecord: () => void }) {
+  const { byDay, firstMonth, current, best } = view.calendar
+  const [browsingMonth, setBrowsingMonth] = useState<Day>()
+  const [selected, setSelected] = useState<Day>()
+  const latestMonth = monthStart(view.day)
+  const month = browsingMonth && browsingMonth >= firstMonth && browsingMonth < latestMonth ? browsingMonth : latestMonth
+  const weeks = monthGrid(month)
+  const prevMonth = month > firstMonth
+  const nextMonth = month < latestMonth
+  const count = weeks.flat().reduce((total, day) => total + (day ? byDay.get(day)?.length ?? 0 : 0), 0)
+  const sessions = selected ? byDay.get(selected) : undefined
+  const monthName = capitalize(dayLabel(month, { month: 'long', year: 'numeric' }))
+  const monthId = useId()
+  const sessionCount = (n: number) => `${n} ${n === 1 ? 'treino' : 'treinos'}`
+  const streakLabel = 'Semanas consecutivas de segunda a domingo com pelo menos um treino'
+
   return <section className="panel consistency-panel" aria-labelledby="consistency-title">
-    <div className="panel-heading"><PanelTitle id="consistency-title" icon={Dumbbell}>Consistência</PanelTitle><span className="subtle small">Esta semana</span></div>
-    {count > 0 ? <>
-      <div className="metric medium-metric">{count}{target && <small> / {target}</small>}</div>
-      <p className="metric-caption">{count === 1 ? 'Treino concluído' : 'Treinos concluídos'}</p>
-      <ol className="week-grid" aria-label="Treinos por dia da semana">
-        {view.sessions.map((item, i) => <li key={item.day} aria-label={`${dayLabel(item.day, { weekday: 'long' })}: ${item.day > view.day ? 'dia futuro' : item.count === 1 ? '1 treino' : `${item.count} treinos`}`}>
-          <span>{weekdays[i]}</span><div className="week-cell" data-hit={item.count > 0 || undefined} data-today={item.day === view.day || undefined} data-future={item.day > view.day || undefined} aria-hidden="true" title={item.count ? `${item.count} treino${item.count > 1 ? 's' : ''}` : undefined}>{item.count > 1 ? item.count : item.count === 1 ? <Check size={15} strokeWidth={2.4} /> : <span>·</span>}</div>
-        </li>)}
-      </ol>
-      <div className="panel-foot"><span>{dayLabel(view.sessions[0].day, shortDate)} a {dayLabel(view.sessions[6].day, shortDate)}</span><button className="inline-link" onClick={onRecord}>Registrar <ArrowRight size={14} /></button></div>
-    </> : <MetricEmpty onClick={onRecord} label="Registrar treino">Seus treinos concluídos aparecem no calendário da semana.</MetricEmpty>}
+    <div className="panel-heading"><PanelTitle id="consistency-title" icon={CalendarDays}>Consistência</PanelTitle></div>
+    <dl className="consistency-summary">
+      <div><dt>Treinos no mês</dt><dd>{number.format(count)}</dd></div>
+      <div title={streakLabel}><dt>Sequência atual</dt><dd>{number.format(current)} <small>{current === 1 ? 'semana' : 'semanas'}</small></dd></div>
+      <div title={streakLabel}><dt>Melhor sequência</dt><dd>{number.format(best)} <small>{best === 1 ? 'semana' : 'semanas'}</small></dd></div>
+    </dl>
+    <div className="calendar-month">
+      <h3 id={monthId} aria-live="polite">{monthName}</h3>
+      <div className="calendar-nav">
+        <button type="button" className="icon-button" aria-label="Mês anterior" onClick={() => setBrowsingMonth(shiftMonth(month, -1))} disabled={!prevMonth}><ChevronLeft size={16} /></button>
+        <button type="button" className="icon-button" aria-label="Próximo mês" onClick={() => setBrowsingMonth(shiftMonth(month, 1))} disabled={!nextMonth}><ChevronRight size={16} /></button>
+      </div>
+    </div>
+    <table className="training-calendar" aria-labelledby={monthId}>
+      <thead><tr>{weekdays.map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
+      <tbody>{weeks.map((week, i) => <tr key={i}>{week.map((day, j) => {
+        if (!day) return <td key={j} />
+        const workouts = byDay.get(day)
+        const label = dayLabel(day, { day: 'numeric', month: 'long' })
+        const today = day === view.day
+        const future = day > view.day
+        const date = Number(day.slice(8))
+        return <td key={day}>
+          {workouts ? <button type="button" className="calendar-day" aria-current={today ? 'date' : undefined} aria-haspopup="dialog"
+            aria-label={`${label}, ${sessionCount(workouts.length)}`} title={workouts.map(workout => `${workout.name} · ${duration(workout.minutes)}`).join('\n')}
+            onClick={() => setSelected(day)}>{date}{workouts.length > 1 && <span className="calendar-multiple" aria-hidden="true" />}</button>
+            : <time className="calendar-day" dateTime={day} aria-current={today ? 'date' : undefined} data-future={future || undefined}
+              aria-label={`${label}, ${future ? 'dia futuro' : 'sem treino'}`}>{date}</time>}
+        </td>
+      })}</tr>)}</tbody>
+    </table>
+    <div className="panel-foot calendar-foot">
+      <span>{count ? <><i aria-hidden="true" />Dia com treino</> : 'Nenhum treino neste mês'}</span>
+      <button type="button" className="inline-link" onClick={onRecord} aria-label="Registrar treino">Registrar <ArrowRight size={14} /></button>
+    </div>
+    {selected && sessions && <Dialog title={capitalize(dayLabel(selected, { weekday: 'long', day: 'numeric', month: 'long' }))}
+      description={sessionCount(sessions.length)} className="calendar-detail" close={() => setSelected(undefined)}>
+      <ul className="calendar-workouts">{sessions.map(workout => <li key={workout.id}>
+        <strong>{workout.name}</strong>
+        <span>{duration(workout.minutes)}{workout.volumeKg !== undefined && <> · {number.format(workout.volumeKg)} kg de volume de carga</>}</span>
+        {workout.notes && <p>{workout.notes}</p>}
+      </li>)}</ul>
+    </Dialog>}
   </section>
 }
 
@@ -219,14 +267,14 @@ export function ActivityPanel({ activity, day }: { activity: Entry[]; day: Day }
   </section>
 }
 
-export function Dashboard({ view, range, accent, onRange, onRecord, onPlan }: { view: DashboardView; range: 7 | 30; accent: string; onRange: (range: 7 | 30) => void; onRecord: (kind: EntryKind) => void; onPlan: (plan: PlannedWorkout) => void }) {
+export function Dashboard({ view, range, accent, body, onRange, onRecord, onPlan }: { view: DashboardView; range: 7 | 30; accent: string; body?: BodyModel; onRange: (range: 7 | 30) => void; onRecord: (kind: EntryKind) => void; onPlan: (plan: PlannedWorkout) => void }) {
   return <div className="dashboard-grid dashboard-v2">
     {!view.activity.length && <section className="panel empty-intro"><div><h2>Seu primeiro registro</h2><p>Comece pelo que já faz parte do seu dia. Os gráficos ganham forma conforme você registra.</p></div><div className="empty-actions">{Object.entries(entryTypes).map(([kind, { title, icon: Icon }]) => <button key={kind} className="secondary-button" onClick={() => onRecord(kind as EntryKind)}><Icon size={16} />{title}</button>)}</div></section>}
-    <MuscleMap volume={view.volume} total={view.totalSets} workouts={view.workouts.length} accent={accent} />
+    <MuscleMap volume={view.volume} total={view.totalSets} workouts={view.workouts.length} accent={accent} body={body} />
     <NutritionPanel macros={view.macros} target={view.targets?.macros} onRecord={() => onRecord('meal')} />
     <WeightPanel view={view} range={range} onRange={onRange} onRecord={() => onRecord('weight')} />
     <SleepPanel view={view} onRecord={() => onRecord('sleep')} />
-    <TrainingPanel view={view} onRecord={() => onRecord('workout')} />
+    <ConsistencyPanel view={view} onRecord={() => onRecord('workout')} />
     <PlanPanel plans={view.upcoming} onOpen={onPlan} />
     <ActivityPanel activity={view.activity} day={view.day} />
   </div>

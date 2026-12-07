@@ -4,6 +4,9 @@ import { accents, defaultPreferences, parsePreferences } from '../src/config/pre
 import { demoDay, demoSource } from '../src/data/demo.ts'
 import { journalKey, localJournal, preferencesKey, readPreferences, writePreferences } from '../src/data/local.ts'
 import { getDashboard } from '../src/domain/dashboard.ts'
+import { monthGrid, shiftMonth, workoutCalendar } from '../src/domain/consistency.ts'
+import type { Workout } from '../src/domain/consistency.ts'
+import type { Day } from '../src/domain/records.ts'
 import { calories, dayKey, duration, makeEntry, validEntry, validInput, weekDays } from '../src/domain/records.ts'
 
 function memoryStorage() {
@@ -59,6 +62,34 @@ test('a semana começa na segunda e atravessa a virada do ano', () => {
   assert.equal(duration(459), '7 h 39 min')
 })
 
+test('calendário mensal mantém as colunas de segunda a domingo e respeita meses bissextos', () => {
+  assert.equal(shiftMonth('2026-12-31', 1), '2027-01-01')
+  assert.equal(shiftMonth('2027-01-31', -1), '2026-12-01')
+  const weeks = monthGrid('2024-02-01')
+  assert.deepEqual(weeks[0], [null, null, null, '2024-02-01', '2024-02-02', '2024-02-03', '2024-02-04'])
+  assert.deepEqual(weeks.at(-1), ['2024-02-26', '2024-02-27', '2024-02-28', '2024-02-29', null, null, null])
+  assert.equal(monthGrid('2026-11-01').length, 6)
+})
+
+test('calendário agrupa sessões por dia e calcula sequências diante de lacunas e viradas', () => {
+  const days: Day[] = ['2027-01-05', '2026-12-16', '2026-12-23', '2027-01-05', '2026-12-30', '2027-02-02']
+  const workouts: Workout[] = days.map((day, index) => ({
+    id: String(index), kind: 'workout', name: 'Treino', day, occurredAt: `${day}T12:00:00Z`, minutes: 30, sets: {},
+  }))
+  const pendingWeek = workoutCalendar(workouts, '2027-01-11')
+  assert.equal(pendingWeek.byDay.get('2027-01-05')?.length, 2)
+  assert.equal(pendingWeek.byDay.has('2027-02-02'), false)
+  assert.equal(pendingWeek.firstMonth, '2026-12-01')
+  assert.equal(pendingWeek.current, 4)
+  const interrupted = workoutCalendar(workouts, '2027-01-18')
+  assert.equal(interrupted.current, 0)
+  assert.equal(interrupted.best, 4)
+  const restarted = workoutCalendar(workouts, '2027-02-02')
+  assert.equal(restarted.current, 1)
+  assert.equal(restarted.best, 4)
+  assert.deepEqual(workoutCalendar([], '2027-01-18'), { byDay: new Map(), firstMonth: '2027-01-01', current: 0, best: 0 })
+})
+
 test('validação rejeita tipos, quantidades inválidas e datas que não existem', () => {
   assert.equal(validInput({ kind: 'sleep', minutes: 1450 }), false)
   assert.equal(validInput({ kind: 'sleep', minutes: 10.2 }), false)
@@ -75,7 +106,8 @@ test('preferências se recuperam de JSON e valores inválidos', () => {
   storage.setItem(preferencesKey, '{invalid JSON')
   assert.deepEqual(readPreferences(storage), defaultPreferences)
   assert.deepEqual(parsePreferences({ accent: 'invalid', mode: 'invalid', name: 3, onboarded: null }), defaultPreferences)
-  const value = { accent: 'blue', mode: 'personal', name: 'Pat', onboarded: true } as const
+  const value = { accent: 'blue', body: 'female', mode: 'personal', name: 'Pat', onboarded: true } as const
+  assert.equal(parsePreferences({ accent: 'blue' }).body, 'male')
   writePreferences(storage, value)
   assert.deepEqual(readPreferences(storage), value)
 })

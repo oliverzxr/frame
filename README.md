@@ -1,6 +1,6 @@
 # frame
 
-O frame reúne treino, nutrição, sono e evolução física em um painel diário. A v0.2 inclui anatomia 3D sob demanda e um fluxo local completo de treinamento, com 415 exercícios, rotinas, treino ativo, histórico e análise de séries. O painel inicial abre com uma demonstração identificada. O módulo Treinamento já usa o espaço pessoal.
+O frame reúne treino, nutrição, sono e evolução física em um painel diário. A v0.2.1 refina os cards, reúne os treinos num calendário mensal e permite avaliar dois modelos anatômicos atléticos com ativos locais. O fluxo de treinamento inclui 415 exercícios, rotinas, treino ativo, histórico e análise de séries. O painel inicial abre com uma demonstração identificada. O módulo Treinamento já usa o espaço pessoal.
 
 ## Rodar localmente
 
@@ -40,6 +40,7 @@ npm run test:e2e
 | `tests/` | Testes de domínio e navegador real |
 | `docs/` | Decisões, integração, roteiro, capturas e gravação |
 
+- [Anatomia atlética, refinamento do painel e validação v0.2.1](docs/v0.2.1.md)
 - [Entrega v0.2 e validação](docs/v0.2.md)
 - [Capturas v0.2](docs/v0.2-capturas/README.md)
 - [Fontes, créditos e licenças](docs/credits.md)

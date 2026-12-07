@@ -6,11 +6,12 @@ import { dayKey, dayLabel, makeEntry } from '../domain/records.ts'
 import type { EntryInput, EntryKind, PlannedWorkout } from '../domain/records.ts'
 import { beginWorkout, sessionSummary, upcomingRoutines } from '../domain/training.ts'
 import { accents } from '../config/preferences.ts'
-import type { Accent, Mode, Preferences } from '../config/preferences.ts'
+import type { Accent, BodyModel, Mode, Preferences } from '../config/preferences.ts'
 import { demoName, demoSource } from '../data/demo.ts'
 import { isJournalKey, localJournal, preferencesKey, readPreferences, writePreferences } from '../data/local.ts'
 import { ActivityPanel, Dashboard, NutritionPanel, SleepPanel, WeightPanel } from './Dashboard.tsx'
-import { AccentChoices, Dialog, ModeChoices, Onboarding, RecordDialog } from './Dialogs.tsx'
+import { AccentChoices, BodyChoices, Dialog, ModeChoices, Onboarding, RecordDialog } from './Dialogs.tsx'
+import { athleticEnabled } from './anatomy/assets.ts'
 import { capitalize, shortDate } from './format.ts'
 import { useTraining } from './training/useTraining.ts'
 
@@ -139,6 +140,7 @@ export function App() {
   function openPlan(plan: PlannedWorkout) { setOverlay({ type: 'plan', plan }) }
   function openOnboarding() { setOverlay({ type: 'onboarding' }) }
   function changeAccent(accent: Accent) { persist({ ...preferences, accent }) }
+  function changeBody(body: BodyModel) { persist({ ...preferences, body }) }
   function changeMode(mode: Mode) { persist({ ...preferences, mode }) }
 
   function saveRecord(input: EntryInput) {
@@ -168,9 +170,9 @@ export function App() {
           </div>
           {route !== 'configuracoes' && <div className="intro-actions">{route === 'inicio' && <a className="secondary-button quick-desktop" href={training.data.active ? '#treinamento/ativo' : '#treinamento'}><Dumbbell size={17} />{training.data.active ? 'Retomar treino' : 'Treinar'}</a>}<button className="primary-button quick-desktop" type="button" onClick={() => openRecord(module?.record)}><Plus size={18} strokeWidth={2.3} />{module?.record ? 'Novo registro' : 'Registrar'}</button></div>}
         </div>}
-        {route === 'inicio' && <Dashboard view={view} range={range} accent={accent.color} onRange={setRange} onRecord={openRecord} onPlan={openPlan} />}
+        {route === 'inicio' && <Dashboard view={view} range={range} accent={accent.color} body={athleticEnabled ? preferences.body : undefined} onRange={setRange} onRecord={openRecord} onPlan={openPlan} />}
         {route === 'treinamento' && <Suspense fallback={<p className="training-loading" role="status"><span className="training-spinner" />Carregando treinamento</p>}><TrainingWorkspace controller={training} day={day} legacy={entries.filter(entry => entry.kind === 'workout')} saved={() => { if (demo) changeMode('personal'); flash('Treino salvo no histórico.') }} /></Suspense>}
-        {route === 'configuracoes' && <div className="settings-grid"><section className="panel settings-panel"><h2>Aparência</h2><AccentChoices value={preferences.accent} change={changeAccent} /></section><section className="panel settings-panel"><h2>Painel</h2><ModeChoices mode={preferences.mode} change={changeMode} /><button type="button" className="secondary-button" onClick={openOnboarding}>{preferences.onboarded ? 'Rever configuração inicial' : 'Configuração inicial'} <ArrowRight size={16} /></button></section></div>}
+        {route === 'configuracoes' && <div className="settings-grid"><section className="panel settings-panel"><h2>Aparência</h2><AccentChoices value={preferences.accent} change={changeAccent} />{athleticEnabled && <BodyChoices value={preferences.body} change={changeBody} />}</section><section className="panel settings-panel"><h2>Painel</h2><ModeChoices mode={preferences.mode} change={changeMode} /><button type="button" className="secondary-button" onClick={openOnboarding}>{preferences.onboarded ? 'Rever configuração inicial' : 'Configuração inicial'} <ArrowRight size={16} /></button></section></div>}
         {module && <div className="module-grid">
           {route === 'nutricao' && <NutritionPanel macros={view.macros} target={view.targets?.macros} onRecord={() => openRecord('meal')} />}
           {route === 'sono' && <SleepPanel view={view} onRecord={() => openRecord('sleep')} />}
@@ -189,7 +191,7 @@ export function App() {
     <div role="status" className="toast-region">{notice && <div className="toast">{notice}</div>}</div>
     {overlay?.type === 'record' && <RecordDialog key={overlay.kind ?? 'choose'} kind={overlay.kind} choose={openRecord} close={close} save={saveRecord} demo={demo} />}
     {overlay?.type === 'onboarding' && <Onboarding preferences={preferences} preview={setPreviewAccent} close={close} save={value => { if (persist(value)) flash('Painel configurado.'); close(); window.location.hash = 'inicio' }} />}
-    {overlay?.type === 'theme' && <Dialog title="Aparência" description="A cor será aplicada a todo o painel." close={close}><AccentChoices value={preferences.accent} change={changeAccent} /><div className="dialog-actions"><button type="button" className="primary-button" onClick={close}>Concluir</button></div></Dialog>}
+    {overlay?.type === 'theme' && <Dialog title="Aparência" close={close}><AccentChoices value={preferences.accent} change={changeAccent} />{athleticEnabled && <BodyChoices value={preferences.body} change={changeBody} />}<div className="dialog-actions"><button type="button" className="primary-button" onClick={close}>Concluir</button></div></Dialog>}
     {overlay?.type === 'more' && <Dialog title="Mais" close={close}><nav className="more-nav" aria-label="Outras áreas">{sections.slice(3).map(item => <SectionLink section={item} route={route} key={item.id} onClick={close} />)}</nav><button className="secondary-button" type="button" onClick={openOnboarding}>Configuração inicial <ArrowRight size={16} /></button></Dialog>}
     {overlay?.type === 'plan' && <Dialog title={overlay.plan.title} description={`${capitalize(dayLabel(overlay.plan.day, { weekday: 'long' }))}, ${dayLabel(overlay.plan.day, shortDate)}${overlay.plan.minutes ? ` · ${overlay.plan.minutes} min · Treino demonstrativo` : ''}`} close={close}><ol className="plan-exercises">{overlay.plan.exercises.map((exercise, i) => <li key={`${exercise}-${i}`}>{exercise}</li>)}</ol>{overlay.plan.routineId && <div className="dialog-actions"><button className="primary-button" onClick={() => {
       const routine = training.data.routines.find(item => item.id === overlay.plan.routineId)

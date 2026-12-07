@@ -2,7 +2,8 @@ import { ArrowLeft, ArrowRight, Check, ChevronRight, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { accents } from '../config/preferences.ts'
-import type { Accent, Mode, Preferences } from '../config/preferences.ts'
+import type { Accent, BodyModel, Mode, Preferences } from '../config/preferences.ts'
+import { athleticEnabled } from './anatomy/assets.ts'
 import { muscleGroups, validInput } from '../domain/records.ts'
 import type { EntryInput, EntryKind, Muscle } from '../domain/records.ts'
 import { entryTypes } from './Dashboard.tsx'
@@ -54,20 +55,30 @@ export function ModeChoices({ mode, change }: { mode: Mode; change: (mode: Mode)
   </div></fieldset>
 }
 
+export function BodyChoices({ value, change }: { value: BodyModel; change: (body: BodyModel) => void }) {
+  return <fieldset className="accent-field body-field"><legend>Modelo anatômico</legend><div className="body-options">
+    {([['male', 'Masculino'], ['female', 'Feminino']] as const).map(([body, label]) => <label className="body-option" key={body} data-selected={value === body || undefined}>
+      <input type="radio" name="anatomy-body" checked={value === body} onChange={() => change(body)} />{label}
+    </label>)}
+  </div></fieldset>
+}
+
 export function Onboarding({ preferences, preview, save, close }: { preferences: Preferences; preview: (accent: Accent) => void; save: (preferences: Preferences) => void; close: () => void }) {
   const [step, setStep] = useState(1)
   const [name, setName] = useState(preferences.name)
   const [accent, setAccent] = useState(preferences.accent)
+  const [body, setBody] = useState(preferences.body)
   const [mode, setMode] = useState(preferences.mode)
 
   return <Dialog title={step === 1 ? 'Deixe o frame com a sua cara' : 'Escolha como começar'} description={step === 1 ? 'Defina como você quer aparecer no painel.' : 'Você pode alternar entre as duas visões em Configurações.'} close={close}>
     <form className="dialog-form" onSubmit={event => {
       event.preventDefault()
       if (step === 1) setStep(2)
-      else save({ accent, mode, name: name.trim(), onboarded: true })
+      else save({ accent, body, mode, name: name.trim(), onboarded: true })
     }}>
       {step === 1 ? <><label className="field">Como podemos chamar você? <span>Opcional</span><input value={name} onChange={event => setName(event.target.value)} maxLength={40} placeholder="Seu nome" autoComplete="given-name" /></label>
         <AccentChoices value={accent} change={color => { setAccent(color); preview(color) }} />
+        {athleticEnabled && <BodyChoices value={body} change={setBody} />}
       </> : <ModeChoices mode={mode} change={setMode} />}
       <div className="dialog-actions"><div className="onboarding-progress"><span data-current={step === 1 || undefined} /><span data-current={step === 2 || undefined} /><span className="sr-only">Etapa {step} de 2</span></div>{step === 2 && <button type="button" className="secondary-button" onClick={() => setStep(1)}><ArrowLeft size={16} />Voltar</button>}<button className="primary-button" type="submit">{step === 1 ? 'Continuar' : 'Abrir painel'} <ArrowRight size={17} /></button></div>
     </form>

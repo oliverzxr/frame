@@ -178,7 +178,10 @@ export function trainingVolume(sessions: readonly WorkoutSession[]) {
 
 export function sessionSummary(session: WorkoutSession): Extract<Entry, { kind: 'workout' }> {
   const sets = Object.fromEntries(trainingVolume([session]).filter(row => row.direct).map(row => [row.muscle, row.direct]))
-  return { kind: 'workout', id: session.id, name: session.name, day: session.day, occurredAt: session.endedAt, minutes: Math.max(1, Math.round(session.seconds / 60)), sets }
+  return {
+    kind: 'workout', id: session.id, name: session.name, day: session.day, occurredAt: session.endedAt,
+    minutes: Math.max(1, Math.round(session.seconds / 60)), sets, volumeKg: loadVolume(session.lines), notes: session.notes.trim() || undefined,
+  }
 }
 
 export function upcomingRoutines(day: Day, routines: readonly Routine[], sessions: readonly WorkoutSession[] = []): PlannedWorkout[] {
