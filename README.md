@@ -1,6 +1,6 @@
 # frame
 
-O frame reúne treino, nutrição, sono e evolução física em um painel diário. Esta primeira entrega é um protótipo funcional em português do Brasil, com uma demonstração fictícia e um espaço para registros locais.
+O frame reúne treino, nutrição, sono e evolução física em um painel diário. A v0.2 inclui anatomia 3D sob demanda e um fluxo local completo de treinamento, com 415 exercícios, rotinas, treino ativo, histórico e análise de séries. O painel inicial abre com uma demonstração identificada. O módulo Treinamento já usa o espaço pessoal.
 
 ## Rodar localmente
 
@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Abra [http://127.0.0.1:5173](http://127.0.0.1:5173/). Para conferir o fluxo com seu próprio histórico, abra **Configurar meu painel** ou, no celular, **Mais → Configuração inicial**. Escolha **Meus registros** para ver o estado vazio. O botão **Registrar** salva peso, refeição, sono ou treino neste navegador e abre o espaço pessoal ao sair da demonstração.
+Abra **Treinamento → Rotinas** para iniciar um treino livre ou editar a rotina de exemplo. Em **Histórico**, é possível consultar, editar e exportar os treinos. No painel, use **Explorar em 3D** para girar a anatomia. Configurações alterna entre o painel fictício e **Meus registros**. [Endereço local](http://127.0.0.1:5173/)
 
 ## Verificações
 
@@ -24,24 +24,28 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-`npm run preview` serve o build local em `127.0.0.1:4173`. O armazenamento do navegador é separado por endereço e porta.
+`npm run preview` serve o build local em `127.0.0.1:4173`. Visite a aplicação uma vez nessa origem para instalar o cache do shell e testar a abertura offline. O armazenamento do navegador é separado por endereço e porta.
 
 ## Organização
 
 | Caminho | Responsabilidade |
 | --- | --- |
-| `src/domain/` | Tipos, validação, calendário e agregações do painel |
-| `src/ui/` | Navegação, telas, gráficos, mapa muscular, formulários e CSS |
-| `src/config/` | Paleta e configuração das preferências |
-| `src/data/` | Fonte demonstrativa e adaptador de persistência local |
-| `src/services/` | Contratos do diário, da leitura do painel e da mídia |
-| `public/` | Identidade vetorial, ícones e manifesto de instalação |
+| `src/domain/` | Regras, validação, agenda, treinos e agregações |
+| `src/ui/` | Painel, gráficos, visualizador anatômico e módulo de treinamento |
+| `src/config/` | Paleta e preferências |
+| `src/data/` | Dados fictícios, catálogo normalizado e armazenamento local |
+| `src/services/` | Contratos do diário e do repositório de treinamento |
+| `public/media/` | Ativos de exercício e anatomia, com respectivos créditos |
+| `scripts/` | Importação do catálogo e geração do shell offline |
 | `tests/` | Testes de domínio e navegador real |
-| `docs/` | Decisões, integração, roteiro e capturas |
+| `docs/` | Decisões, integração, roteiro, capturas e gravação |
 
+- [Entrega v0.2 e validação](docs/v0.2.md)
+- [Capturas v0.2](docs/v0.2-capturas/README.md)
+- [Fontes, créditos e licenças](docs/credits.md)
 - [Produto](docs/product.md)
 - [Arquitetura](docs/architecture.md)
 - [Design system](docs/design-system.md)
 - [Roteiro](docs/roadmap.md)
 - [Integrações oficiais e contratos propostos](docs/integrations.md)
-- [Validação e capturas](docs/screenshots/README.md)
+- [Validação e capturas históricas da v0.1](docs/screenshots/README.md)

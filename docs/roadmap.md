@@ -1,7 +1,7 @@
 # Roteiro
 
-1. **Aprovação visual.** Avaliar o painel em desktop e no uso com uma mão. Confirmar a ordem dos módulos no celular, a leitura do mapa e a identidade. O escopo atual termina nesse ponto.
-2. **Treino de ponta a ponta.** Implementar apenas um fluxo completo, da rotina à sessão e ao histórico, com biblioteca inicial de exercícios autorizados. Incluir séries, cargas, repetições, RIR, descanso e cálculo testável de volume direto. Mapear o CSV do Hevy com amostras entregues pelo usuário e testes de duplicidade.
-3. **Conta, sincronização e offline.** Introduzir Postgres, sessão, dados privados, migrações, exportação, importação e fila idempotente de registros. Validar instalação, inicialização offline e conflitos em dois dispositivos.
-4. **Diários e evolução.** Expandir nutrição, sono e corpo a partir das entradas rápidas. Adicionar metas, tendências e comparações antes de derivar indicadores compostos. Tratar fotos como dados privados.
-5. **API e MCP.** Publicar contratos versionados em um ambiente autorizado, testar consultas com OAuth em uma conta elegível, depois liberar criações e alterações com confirmação e auditoria.
+1. **Teste no iPhone.** Fazer uma sessão real com rede instável. Verificar instalação, teclado em português, retorno após bloquear a tela, retomada do descanso e consumo de bateria em uso com uma mão.
+2. **Histórico e importação.** Usar amostras autorizadas de exportação Hevy para mapear exercícios, unidades e origem. Acrescentar prévia, deduplicação e restauração validada do backup local.
+3. **Conta e sincronização.** Introduzir Postgres, sessão e fila idempotente de registros. Testar migração, exclusão, isolamento por usuário e conflitos em dois dispositivos.
+4. **Diários e evolução.** Expandir nutrição, sono e corpo a partir das entradas rápidas. Adicionar metas, tendências e comparações. Tratar fotos como dados privados.
+5. **API e MCP.** Expor contratos versionados em um ambiente autorizado. Validar consultas com OAuth em conta elegível e liberar alterações após testar confirmação e auditoria.

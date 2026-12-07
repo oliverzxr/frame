@@ -1,5 +1,7 @@
 # Arquitetura
 
+A v0.2 mantém React, TypeScript, Vite e diário local. O treinamento tem domínio, contrato e chaves de armazenamento próprios. A UI de treinamento e o renderizador WebGL são carregados por caminhos separados. O build agora inclui um service worker para a interface e os fluxos essenciais do treinamento. [Arquitetura v0.2](v0.2.md#arquitetura-e-dados)
+
 ## Stack do protótipo
 
 | Opção | Decisão |
@@ -25,7 +27,7 @@ Dados fictícios ─────────────────────
 - `data/demo.ts` guarda a fonte fixa da demonstração. Seus registros seguem o mesmo contrato usado pelo painel e ficam fora do diário pessoal.
 - `data/local.ts` versiona preferências e registros. Cada novo registro usa uma chave própria, o que evita sobrescrever entradas diferentes adicionadas em abas simultâneas. O evento de armazenamento atualiza as outras abas. Preferências usam o último estado gravado.
 - `services/ports.ts` define os limites do diário e da futura leitura remota. A aplicação usa dados de entrada explícitos tanto no painel quanto nos formulários.
-- O registro local fica disponível para a aba já aberta durante uma queda de conexão. Manifesto e ícones preparam a instalação. Abertura a frio offline, fila sincronizável e testes de instalação em dispositivos pertencem à fase seguinte.
+- A v0.1 permitia registro em uma aba já aberta durante uma queda de conexão. Na v0.2, o ambiente de produção também tem shell offline depois da primeira visita online. Fila sincronizável e testes de instalação em dispositivos físicos pertencem a uma fase posterior.
 
 ## Monólito modular proposto
 

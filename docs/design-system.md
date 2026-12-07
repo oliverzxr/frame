@@ -1,5 +1,7 @@
 # Design system
 
+A v0.2 leva a anatomia ao primeiro plano, usa uma grade 8/4 seguida de 5/3/4 no desktop e concentra as animações na seleção, mudança de período e confirmação de séries. As seções abaixo registram a direção original e os elementos preservados da v0.1. [Direção visual v0.2](v0.2.md#referências-e-decisões-visuais)
+
 ## Referências aplicadas
 
 Foram inspecionados sete quadros do vídeo do Kinora entre 0,15 s e 8,30 s e as três capturas do Hevy. Entre 1,20 s e 2,60 s, o Kinora coloca uma superfície principal larga ao lado de anéis e macros. Em 4,20 s, as amostras de cor ficam no menu. Em 5,70 s e 7,20 s, o ritmo visual muda com o tipo de gráfico. Isso orientou o peso como leitura principal, as formas gráficas por assunto e a personalização acessível por um controle no topo. O Hevy orientou os rótulos curtos na navegação e as superfícies cinza sobre fundo escuro.

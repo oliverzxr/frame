@@ -2,6 +2,8 @@
 
 O frame é um diário de evolução física para uso cotidiano. A visão geral conecta treinos, alimentação, sono e peso no mesmo dia e mostra as tendências no período em que fazem sentido. O celular prioriza registrar dados entre séries ou depois de uma refeição. O desktop dá espaço para comparar indicadores e detalhar gráficos.
 
+A v0.2 acrescentou rotinas, sessão ativa, histórico, catálogo e anatomia 3D. Os requisitos e indicadores históricos descritos abaixo registram o recorte da v0.1. [Entrega v0.2](v0.2.md)
+
 ## Primeira entrega
 
 - O painel apresenta tendência de peso, calorias e macros do dia, duração recente de sono, consistência semanal, próximo treino, séries diretas por músculo e registros recentes.
