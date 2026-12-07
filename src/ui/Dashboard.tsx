@@ -1,4 +1,4 @@
-import { useId, useState, useSyncExternalStore } from 'react'
+import { useId, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Activity, ArrowDownRight, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronRight, Clock3, Dumbbell, History, Moon, Scale, Utensils } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -65,7 +65,7 @@ export function WeightChart({ points, start, end }: { points: WeightPoint[]; sta
         <defs><linearGradient id={id} x1="0" x2="0" y1="0" y2="1"><stop stopColor="var(--accent)" stopOpacity=".20"/><stop offset="1" stopColor="var(--accent)" stopOpacity=".014"/></linearGradient></defs>
         {ticks.map((tick, i) => <path key={i} d={`M 0 ${y(tick)} H ${width}`} className="chart-grid" vectorEffect="non-scaling-stroke" />)}
         <path d={area} fill={`url(#${id})`} />
-        <path d={line} fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        <path d={line} className="weight-line" pathLength="1" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
         <path d={`M ${x(active.day)} ${y(active.kg)} V ${height - 8}`} className="chart-guide" vectorEffect="non-scaling-stroke" />
       </svg>
       <span className="chart-marker" style={{ left: `${x(active.day) / width * 100}%`, top: `${y(active.kg) / height * 100}%` }} />
@@ -185,15 +185,17 @@ export function TrainingPanel({ view, onRecord }: { view: DashboardView; onRecor
   </section>
 }
 
-export function PlanPanel({ plan, onOpen }: { plan?: PlannedWorkout; onOpen: (plan: PlannedWorkout) => void }) {
+export function PlanPanel({ plans, onOpen }: { plans: PlannedWorkout[]; onOpen: (plan: PlannedWorkout) => void }) {
+  const [plan, ...later] = plans
   return <section className="panel plan-panel" aria-labelledby="plan-title">
     <div className="panel-heading"><PanelTitle id="plan-title" icon={CalendarDays}>Próximo treino</PanelTitle></div>
     {plan ? <div className="plan-content">
       <div className="plan-day"><span>{capitalize(dayLabel(plan.day, { month: 'short' }).replace('.', ''))}</span><strong>{dayLabel(plan.day, { day: '2-digit' })}</strong></div>
-      <div className="plan-info"><h3>{plan.title}</h3><p>{capitalize(dayLabel(plan.day, { weekday: 'long' }))}</p><div><Clock3 size={14} /> {plan.minutes} min <span>·</span> {plan.exercises.length} exercícios</div></div>
+      <div className="plan-info"><h3>{plan.title}</h3><p>{capitalize(dayLabel(plan.day, { weekday: 'long' }))}</p><div>{plan.minutes !== undefined && <><Clock3 size={14} /> {plan.minutes} min <span>·</span></>}{plan.exercises.length} exercícios</div></div>
       <button className="icon-button plan-open" type="button" aria-label="Ver treino planejado" onClick={() => onOpen(plan)}><ArrowUpRight size={19} /></button>
-    </div> : <MetricEmpty>Nenhum treino planejado. O planejamento de rotinas chegará em uma próxima etapa.</MetricEmpty>}
+    </div> : <MetricEmpty>Defina os dias de uma rotina em Treinamento para acompanhar sua agenda.</MetricEmpty>}
     {plan && <p className="plan-preview">{plan.exercises.slice(0, 2).join(' · ')}{plan.exercises.length > 2 && ` · +${plan.exercises.length - 2}`}</p>}
+    {!!later.length && <div className="plan-later">{later.map(item => <button type="button" onClick={() => onOpen(item)} key={item.id}><span>{dayLabel(item.day, shortDate)}</span><strong>{item.title}</strong><ChevronRight size={15} /></button>)}</div>}
   </section>
 }
 
@@ -217,30 +219,15 @@ export function ActivityPanel({ activity, day }: { activity: Entry[]; day: Day }
   </section>
 }
 
-const narrowLayout = '(max-width: 655px)'
-function subscribeToLayout(callback: () => void) {
-  const query = window.matchMedia(narrowLayout)
-  query.addEventListener('change', callback)
-  return () => query.removeEventListener('change', callback)
-}
-const isNarrowLayout = () => window.matchMedia(narrowLayout).matches
-const desktopOrder = ['weight', 'muscles', 'nutrition', 'sleep', 'consistency', 'plan', 'activity'] as const
-const mobileOrder = ['weight', 'nutrition', 'plan', 'sleep', 'consistency', 'muscles', 'activity'] as const
-
-export function Dashboard({ view, range, onRange, onRecord, onPlan }: { view: DashboardView; range: 7 | 30; onRange: (range: 7 | 30) => void; onRecord: (kind: EntryKind) => void; onPlan: (plan: PlannedWorkout) => void }) {
-  const narrow = useSyncExternalStore(subscribeToLayout, isNarrowLayout, () => false)
-  const empty = !view.activity.length
-  const panels = {
-    weight: <WeightPanel key="weight" view={view} range={range} onRange={onRange} onRecord={() => onRecord('weight')} />,
-    muscles: <MuscleMap key="muscles" volume={view.volume} total={view.totalSets} />,
-    nutrition: <NutritionPanel key="nutrition" macros={view.macros} target={view.targets?.macros} onRecord={() => onRecord('meal')} />,
-    sleep: <SleepPanel key="sleep" view={view} onRecord={() => onRecord('sleep')} />,
-    consistency: <TrainingPanel key="consistency" view={view} onRecord={() => onRecord('workout')} />,
-    plan: <PlanPanel key="plan" plan={view.planned} onOpen={onPlan} />,
-    activity: <ActivityPanel key="activity" activity={view.activity} day={view.day} />,
-  }
-  return <div className="dashboard-grid">
-    {empty && <section className="panel empty-intro"><div><h2>Seu primeiro registro</h2><p>Comece pelo que já faz parte do seu dia. Os gráficos ganham forma conforme você registra.</p></div><div className="empty-actions">{Object.entries(entryTypes).map(([kind, { title, icon: Icon }]) => <button key={kind} className="secondary-button" onClick={() => onRecord(kind as EntryKind)}><Icon size={16} />{title}</button>)}</div></section>}
-    {(narrow ? mobileOrder : desktopOrder).map(id => panels[id])}
+export function Dashboard({ view, range, accent, onRange, onRecord, onPlan }: { view: DashboardView; range: 7 | 30; accent: string; onRange: (range: 7 | 30) => void; onRecord: (kind: EntryKind) => void; onPlan: (plan: PlannedWorkout) => void }) {
+  return <div className="dashboard-grid dashboard-v2">
+    {!view.activity.length && <section className="panel empty-intro"><div><h2>Seu primeiro registro</h2><p>Comece pelo que já faz parte do seu dia. Os gráficos ganham forma conforme você registra.</p></div><div className="empty-actions">{Object.entries(entryTypes).map(([kind, { title, icon: Icon }]) => <button key={kind} className="secondary-button" onClick={() => onRecord(kind as EntryKind)}><Icon size={16} />{title}</button>)}</div></section>}
+    <MuscleMap volume={view.volume} total={view.totalSets} workouts={view.workouts.length} accent={accent} />
+    <NutritionPanel macros={view.macros} target={view.targets?.macros} onRecord={() => onRecord('meal')} />
+    <WeightPanel view={view} range={range} onRange={onRange} onRecord={() => onRecord('weight')} />
+    <SleepPanel view={view} onRecord={() => onRecord('sleep')} />
+    <TrainingPanel view={view} onRecord={() => onRecord('workout')} />
+    <PlanPanel plans={view.upcoming} onOpen={onPlan} />
+    <ActivityPanel activity={view.activity} day={view.day} />
   </div>
 }

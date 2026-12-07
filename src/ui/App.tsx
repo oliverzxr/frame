@@ -1,16 +1,20 @@
 import { Activity, ArrowRight, CalendarDays, ChevronRight, CircleHelp, Dumbbell, Ellipsis, LayoutGrid, Moon, Palette, Plus, ScanLine, Settings, Utensils } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, MouseEvent } from 'react'
 import { getDashboard } from '../domain/dashboard.ts'
 import { dayKey, dayLabel, makeEntry } from '../domain/records.ts'
 import type { EntryInput, EntryKind, PlannedWorkout } from '../domain/records.ts'
+import { beginWorkout, sessionSummary, upcomingRoutines } from '../domain/training.ts'
 import { accents } from '../config/preferences.ts'
 import type { Accent, Mode, Preferences } from '../config/preferences.ts'
 import { demoName, demoSource } from '../data/demo.ts'
 import { isJournalKey, localJournal, preferencesKey, readPreferences, writePreferences } from '../data/local.ts'
-import { ActivityPanel, Dashboard, NutritionPanel, PlanPanel, SleepPanel, TrainingPanel, WeightPanel } from './Dashboard.tsx'
+import { ActivityPanel, Dashboard, NutritionPanel, SleepPanel, WeightPanel } from './Dashboard.tsx'
 import { AccentChoices, Dialog, ModeChoices, Onboarding, RecordDialog } from './Dialogs.tsx'
 import { capitalize, shortDate } from './format.ts'
+import { useTraining } from './training/useTraining.ts'
+
+const TrainingWorkspace = lazy(() => import('./training/TrainingWorkspace.tsx'))
 
 const sections = [
   { id: 'inicio', name: 'Visão geral', mobile: 'Início', icon: LayoutGrid },
@@ -34,7 +38,7 @@ const storage = {
 const journal = localJournal(storage)
 
 function currentRoute(): Route {
-  return sections.find(section => `#${section.id}` === window.location.hash)?.id ?? 'inicio'
+  return sections.find(section => section.id === window.location.hash.slice(1).split('/')[0])?.id ?? 'inicio'
 }
 
 function Brand() {
@@ -60,7 +64,6 @@ function Sidebar({ route, mode, name, openOnboarding }: { route: Route; mode: Mo
 }
 
 const moduleIntro: Partial<Record<Route, { description: string; record?: EntryKind }>> = {
-  treinamento: { description: 'Acompanhe as sessões da semana. Rotinas, exercícios e histórico detalhado chegam na próxima etapa.', record: 'workout' },
   nutricao: { description: 'Confira as calorias e os macronutrientes de hoje. O diário completo e a busca de alimentos virão depois.', record: 'meal' },
   sono: { description: 'A duração registrada noite a noite ajuda a conhecer sua rotina de sono.', record: 'sleep' },
   corpo: { description: 'Veja suas pesagens ao longo do tempo. Medidas e fotos privadas entram em uma próxima etapa.', record: 'weight' },
@@ -78,9 +81,10 @@ export function App() {
   const [notice, setNotice] = useState('')
   const content = useRef<HTMLElement>(null)
   const toastTimeout = useRef<number>(undefined)
+  const training = useTraining()
 
   const demo = preferences.mode === 'demo'
-  const source = useMemo(() => demo ? demoSource : { day, entries }, [day, demo, entries])
+  const source = useMemo(() => demo ? demoSource : { day, entries: [...entries, ...training.data.sessions.map(sessionSummary)], upcoming: upcomingRoutines(day, training.data.routines, training.data.sessions) }, [day, demo, entries, training.data.sessions, training.data.routines])
   const view = useMemo(() => getDashboard(source, range), [source, range])
   const name = preferences.name || (demo ? demoName : '')
   const section = sections.find(item => item.id === route)!
@@ -154,27 +158,26 @@ export function App() {
       <header className="topbar"><div className="topbar-inner">
         <a href="#inicio" className="mobile-brand" aria-label="frame, início"><Brand /></a>
         <span className="breadcrumb"><span>Meu painel</span><ChevronRight size={13} /><strong>{section.name}</strong></span>
-        <div className="top-actions"><span className="mode-badge" title={demo ? 'Todos os dados desta visão são fictícios' : 'Registros deste navegador'}><span />{demo ? 'Demonstração' : 'Meus registros'}</span><button type="button" className="icon-button appearance-button" aria-label="Personalizar aparência" onClick={() => setOverlay({ type: 'theme' })}><Palette size={18} strokeWidth={1.75} /></button></div>
+        <div className="top-actions"><span className="mode-badge" title={demo && route !== 'treinamento' ? 'Todos os dados desta visão são fictícios' : 'Registros deste navegador'}><span />{demo && route !== 'treinamento' ? 'Dados fictícios' : 'Meus registros'}</span><button type="button" className="icon-button appearance-button" aria-label="Personalizar aparência" onClick={() => setOverlay({ type: 'theme' })}><Palette size={18} strokeWidth={1.75} /></button></div>
       </div></header>
       <main ref={content} tabIndex={-1} id="conteudo" className="main-content">
-        <div className="intro">
+        {route !== 'treinamento' && <div className={`intro ${route === 'inicio' ? 'dashboard-intro' : ''}`}>
           <div className="intro-copy">
-            {route === 'inicio' && <div className="intro-date"><CalendarDays size={15} />{date}</div>}
             <h1>{route === 'inicio' ? (name ? `Olá, ${name}.` : 'Olá.') : section.name}</h1>
-            <p>{route === 'inicio' ? (demo ? 'Treino, nutrição, sono e peso em um só lugar.' : 'Acompanhe seus registros de treino, nutrição, sono e peso.') : module?.description ?? 'Personalize a aparência e escolha os dados do seu painel.'}</p>
+            {route === 'inicio' ? <div className="intro-date"><CalendarDays size={15} />{date}</div> : <p>{module?.description ?? 'Personalize a aparência e escolha os dados do seu painel.'}</p>}
           </div>
-          {route !== 'configuracoes' && <button className="primary-button quick-desktop" type="button" onClick={() => openRecord(module?.record)}><Plus size={19} strokeWidth={2.3} />{module?.record ? 'Novo registro' : 'Registrar'}</button>}
-        </div>
-        {route === 'inicio' && <Dashboard view={view} range={range} onRange={setRange} onRecord={openRecord} onPlan={openPlan} />}
+          {route !== 'configuracoes' && <div className="intro-actions">{route === 'inicio' && <a className="secondary-button quick-desktop" href={training.data.active ? '#treinamento/ativo' : '#treinamento'}><Dumbbell size={17} />{training.data.active ? 'Retomar treino' : 'Treinar'}</a>}<button className="primary-button quick-desktop" type="button" onClick={() => openRecord(module?.record)}><Plus size={18} strokeWidth={2.3} />{module?.record ? 'Novo registro' : 'Registrar'}</button></div>}
+        </div>}
+        {route === 'inicio' && <Dashboard view={view} range={range} accent={accent.color} onRange={setRange} onRecord={openRecord} onPlan={openPlan} />}
+        {route === 'treinamento' && <Suspense fallback={<p className="training-loading" role="status"><span className="training-spinner" />Carregando treinamento</p>}><TrainingWorkspace controller={training} day={day} legacy={entries.filter(entry => entry.kind === 'workout')} saved={() => { if (demo) changeMode('personal'); flash('Treino salvo no histórico.') }} /></Suspense>}
         {route === 'configuracoes' && <div className="settings-grid"><section className="panel settings-panel"><h2>Aparência</h2><AccentChoices value={preferences.accent} change={changeAccent} /></section><section className="panel settings-panel"><h2>Painel</h2><ModeChoices mode={preferences.mode} change={changeMode} /><button type="button" className="secondary-button" onClick={openOnboarding}>{preferences.onboarded ? 'Rever configuração inicial' : 'Configuração inicial'} <ArrowRight size={16} /></button></section></div>}
         {module && <div className="module-grid">
-          {route === 'treinamento' && <><TrainingPanel view={view} onRecord={() => openRecord('workout')} /><PlanPanel plan={view.planned} onOpen={openPlan} /></>}
           {route === 'nutricao' && <NutritionPanel macros={view.macros} target={view.targets?.macros} onRecord={() => openRecord('meal')} />}
           {route === 'sono' && <SleepPanel view={view} onRecord={() => openRecord('sleep')} />}
           {route === 'corpo' && <WeightPanel view={view} range={range} onRange={setRange} onRecord={() => openRecord('weight')} />}
           {route === 'evolucao' && <ActivityPanel activity={view.activity} day={view.day} />}
         </div>}
-        <footer className="main-footer"><span>{demo ? 'Dados fictícios para demonstração.' : 'Dados salvos neste navegador.'}</span><a href="#configuracoes">Preferências <ChevronRight size={14} /></a></footer>
+        <footer className="main-footer"><span>{demo && route !== 'treinamento' ? 'Dados fictícios para demonstração.' : 'Dados salvos neste navegador.'}</span><a href="#configuracoes">Preferências <ChevronRight size={14} /></a></footer>
       </main>
     </div>
     <nav className="bottom-nav" aria-label="Navegação móvel">
@@ -188,6 +191,10 @@ export function App() {
     {overlay?.type === 'onboarding' && <Onboarding preferences={preferences} preview={setPreviewAccent} close={close} save={value => { if (persist(value)) flash('Painel configurado.'); close(); window.location.hash = 'inicio' }} />}
     {overlay?.type === 'theme' && <Dialog title="Aparência" description="A cor será aplicada a todo o painel." close={close}><AccentChoices value={preferences.accent} change={changeAccent} /><div className="dialog-actions"><button type="button" className="primary-button" onClick={close}>Concluir</button></div></Dialog>}
     {overlay?.type === 'more' && <Dialog title="Mais" close={close}><nav className="more-nav" aria-label="Outras áreas">{sections.slice(3).map(item => <SectionLink section={item} route={route} key={item.id} onClick={close} />)}</nav><button className="secondary-button" type="button" onClick={openOnboarding}>Configuração inicial <ArrowRight size={16} /></button></Dialog>}
-    {overlay?.type === 'plan' && <Dialog title={overlay.plan.title} description={`${capitalize(dayLabel(overlay.plan.day, { weekday: 'long' }))}, ${dayLabel(overlay.plan.day, shortDate)} · ${overlay.plan.minutes} min · Treino demonstrativo`} close={close}><ol className="plan-exercises">{overlay.plan.exercises.map(exercise => <li key={exercise}>{exercise}</li>)}</ol></Dialog>}
+    {overlay?.type === 'plan' && <Dialog title={overlay.plan.title} description={`${capitalize(dayLabel(overlay.plan.day, { weekday: 'long' }))}, ${dayLabel(overlay.plan.day, shortDate)}${overlay.plan.minutes ? ` · ${overlay.plan.minutes} min · Treino demonstrativo` : ''}`} close={close}><ol className="plan-exercises">{overlay.plan.exercises.map((exercise, i) => <li key={`${exercise}-${i}`}>{exercise}</li>)}</ol>{overlay.plan.routineId && <div className="dialog-actions"><button className="primary-button" onClick={() => {
+      const routine = training.data.routines.find(item => item.id === overlay.plan.routineId)
+      if (training.data.active || (routine && training.change(store => store.start(beginWorkout(routine))))) { close(); window.location.hash = 'treinamento/ativo' }
+      else flash('Abra Treinamento para verificar a rotina.')
+    }}>Iniciar treino <ArrowRight size={17} /></button></div>}</Dialog>}
   </div>
 }

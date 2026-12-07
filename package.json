@@ -1,6 +1,6 @@
 {
   "name": "frame",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1 --strictPort",
     "preview": "vite preview --host 127.0.0.1 --strictPort",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && node scripts/build-offline.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test tests/*.test.ts",
@@ -20,12 +20,14 @@
     "@fontsource-variable/manrope": "5.3.0",
     "lucide-react": "0.552.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "three": "0.186.1"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
+    "@types/three": "0.186.0",
     "@vitejs/plugin-react": "5.2.0",
     "axe-core": "4.14.1",
     "eslint": "10.16.0",

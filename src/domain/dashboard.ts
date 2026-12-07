@@ -11,7 +11,7 @@ function latestPerDay<T extends Entry>(entries: readonly T[]): T[] {
   return [...byDay.values()].reverse()
 }
 
-export function getDashboard({ day, entries, targets, planned }: DashboardSource, range: 7 | 30) {
+export function getDashboard({ day, entries, targets, planned, upcoming }: DashboardSource, range: 7 | 30) {
   const newestFirst = entries.filter(entry => entry.day <= day)
     .sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt))
   const windowStart = shiftDay(day, 1 - range)
@@ -42,6 +42,7 @@ export function getDashboard({ day, entries, targets, planned }: DashboardSource
     sleepDays, sleepAverage, lastSleep: sleepAll[0], workouts, sessions, volume,
     totalSets: volume.reduce((sum, item) => sum + item.sets, 0),
     activity: newestFirst.slice(0, 4), targets, planned: planned && planned.day >= day ? planned : undefined,
+    upcoming: (upcoming ?? (planned ? [planned] : [])).filter(item => item.day >= day).slice(0, 3),
   }
 }
 

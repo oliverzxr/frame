@@ -15,10 +15,11 @@ for (const [width, height] of viewports) {
     await expect(page.getByRole('heading', { name: 'Olá, Alex.' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Volume muscular' })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
-    expect(await page.locator('.muscle-selector').evaluate(element => {
-      const art = element.querySelector('.anatomy')!.getBoundingClientRect()
-      const controls = element.querySelector('.muscle-foot')!.getBoundingClientRect()
-      return art.bottom <= controls.top
+    await expect(page.getByRole('button', { name: 'Explorar em 3D' })).toBeVisible()
+    expect(await page.locator('.anatomy-hero').evaluate(element => {
+      const box = element.getBoundingClientRect()
+      const controls = element.querySelector('.hero-controls')!.getBoundingClientRect()
+      return controls.bottom <= box.bottom && controls.right <= box.right
     })).toBe(true)
     if (width <= 920) await expect(page.getByRole('navigation', { name: 'Navegação móvel' })).toBeVisible()
     else await expect(page.getByRole('navigation', { name: 'Navegação principal' })).toBeVisible()

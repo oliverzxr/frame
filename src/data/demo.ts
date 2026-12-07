@@ -10,11 +10,13 @@ function sample(day: Day, time: string, input: EntryInput): Entry {
 
 const weights = [80.3, 80.1, 79.7, 79.9, 79.5, 79.4, 79.6, 79.2, 79.0, 78.7, 78.95, 78.42, 78.5, 78.12, 78.3]
 const dates = [-28, -26, -24, -21, -18, -15, -12, -9, -6, -5, -4, -3, -2, -1, 0]
+const upper = { id: 'demo-upper-a', day: '2026-12-07', title: 'Superiores A', minutes: 55, exercises: ['Supino inclinado', 'Remada curvada', 'Desenvolvimento sentado', 'Puxada neutra', 'Elevação lateral'] } as const
 
 export const demoSource: DashboardSource = {
   day: demoDay,
   targets: { macros: { protein: 160, carbs: 260, fat: 80 }, sleepMinutes: 480, workoutsPerWeek: 4 },
-  planned: { id: 'demo-upper-a', day: '2026-12-07', title: 'Superiores A', minutes: 55, exercises: ['Supino inclinado', 'Remada curvada', 'Desenvolvimento sentado', 'Puxada neutra', 'Elevação lateral'] },
+  planned: { ...upper, exercises: [...upper.exercises] },
+  upcoming: [{ ...upper, exercises: [...upper.exercises] }, { id: 'demo-lower-a', day: '2026-12-09', title: 'Inferiores A', minutes: 51, exercises: ['Agachamento livre', 'Levantamento terra romeno', 'Cadeira extensora', 'Panturrilha sentada'] }],
   entries: [
     ...weights.map((kg, i) => sample(shiftDay(demoDay, dates[i]), '07:15', { kind: 'weight', kg })),
     ...[448, 399, 474, 431, 463, 416, 459].map((minutes, i) => sample(shiftDay(demoDay, i - 6), '07:00', { kind: 'sleep', minutes })),

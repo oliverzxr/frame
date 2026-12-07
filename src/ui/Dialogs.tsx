@@ -7,7 +7,10 @@ import { muscleGroups, validInput } from '../domain/records.ts'
 import type { EntryInput, EntryKind, Muscle } from '../domain/records.ts'
 import { entryTypes } from './Dashboard.tsx'
 
-export function Dialog({ title, description, children, close }: { title: string; description?: string; children: ReactNode; close: () => void }) {
+let openDialogs = 0
+let initialBodyOverflow = ''
+
+export function Dialog({ title, description, children, close, className = '' }: { title: string; description?: string; children: ReactNode; close: () => void; className?: string }) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const descriptionId = useId()
@@ -16,16 +19,16 @@ export function Dialog({ title, description, children, close }: { title: string;
     const dialog = ref.current!
     const before = document.activeElement
     dialog.showModal()
-    const bodyOverflow = document.body.style.overflow
+    if (openDialogs++ === 0) initialBodyOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => {
       dialog.close()
-      document.body.style.overflow = bodyOverflow
+      if (--openDialogs === 0) document.body.style.overflow = initialBodyOverflow
       if (before instanceof HTMLElement && before.isConnected) before.focus({ preventScroll: true })
     }
   }, [])
 
-  return <dialog className="dialog" ref={ref} aria-labelledby={titleId} aria-describedby={description ? descriptionId : undefined} onCancel={event => { event.preventDefault(); close() }} onClick={event => {
+  return <dialog className={`dialog ${className}`} ref={ref} aria-labelledby={titleId} aria-describedby={description ? descriptionId : undefined} onCancel={event => { event.preventDefault(); close() }} onClick={event => {
     if (event.target !== event.currentTarget) return
     const box = event.currentTarget.getBoundingClientRect()
     if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) close()

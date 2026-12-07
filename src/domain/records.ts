@@ -1,6 +1,6 @@
 export type Day = `${number}-${number}-${number}`
 
-export const muscleGroups = ['Peito', 'Costas', 'Quadríceps', 'Posteriores', 'Ombros', 'Braços', 'Panturrilhas'] as const
+export const muscleGroups = ['Peito', 'Costas', 'Quadríceps', 'Posteriores', 'Ombros', 'Braços', 'Panturrilhas', 'Glúteos', 'Abdômen', 'Adutores', 'Tibiais', 'Pescoço'] as const
 export type Muscle = (typeof muscleGroups)[number]
 
 export type Macros = { protein: number; carbs: number; fat: number }
@@ -17,12 +17,13 @@ export type Entry = WithRecordBase<EntryInput>
 export type EntryKind = EntryInput['kind']
 
 export type DailyTargets = { macros: Macros; sleepMinutes: number; workoutsPerWeek: number }
-export type PlannedWorkout = { id: string; day: Day; title: string; minutes: number; exercises: string[] }
+export type PlannedWorkout = { id: string; day: Day; title: string; minutes?: number; exercises: string[]; routineId?: string }
 export type DashboardSource = {
   day: Day
   entries: readonly Entry[]
   targets?: DailyTargets
   planned?: PlannedWorkout
+  upcoming?: readonly PlannedWorkout[]
 }
 
 export function dayKey(date: Date): Day {
@@ -79,7 +80,7 @@ export function validInput(value: unknown): value is EntryInput {
     }
     case 'sleep': return wholeBetween(value.minutes, 1, 1440)
     case 'workout': return validName(value.name) && wholeBetween(value.minutes, 1, 720) && object(value.sets) &&
-      Object.entries(value.sets).every(([group, sets]) => muscleGroups.some(muscle => muscle === group) && wholeBetween(sets, 1, 99))
+      Object.entries(value.sets).every(([group, sets]) => muscleGroups.some(muscle => muscle === group) && wholeBetween(sets, 1, 9999))
     default: return false
   }
 }
